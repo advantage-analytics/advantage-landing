@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { ChevronDown, GraduationCap, UserRound } from "lucide-react";
+import { Check, ChevronDown, GraduationCap, UserRound } from "lucide-react";
 import { ProofHead } from "@/components/perspective/band-parts";
 import { BookCallButton } from "@/components/perspective/walkthrough-band";
 import { trackEvent } from "@/lib/analytics";
@@ -33,10 +33,11 @@ import {
    and white alternating.
 
    The plans are one comparison table per audience: the plans across the top,
-   each headlined in verified matches under its name with the hours quieter
-   below, what changes between them down the side, the ways to pay as the
+   each headlined in verified matches under its name; the ways to pay as the
    first rows (spring and full year for colleges; monthly, the first-month
-   offer and yearly for players), and the button at the foot of each column.
+   offer and yearly for players), with any condition under the row's label;
+   then only the rows that differ between plans; then one checklist of what
+   every plan includes; and the button at the foot of each column.
    Every figure is read from lib/plans; this file only decides the rows. The
    middle plan is the featured column. On a phone the same table is shown as
    a price list (PlanList): every plan's headline price at once, one plan open
@@ -52,9 +53,25 @@ type Section = { title?: string; rows: readonly Row[] };
 // `headline` is the verified-matches line under the name and `line` the
 // quieter one under it; `price` is the headline figure, said once more in the
 // phone list's closed row.
-type Plan = { id: string; name: string; headline: string; line: string; price: { fig: string; per: string }; cta: ReactNode };
-// `note` is one muted line across the table, under the rows.
-type Table = { plans: readonly Plan[]; sections: readonly Section[]; featured: number; ctaNote: string; note?: string };
+// `detail` replaces `line` inside an open plan on the phone, where the
+// price row it may lean on is not shown.
+type Plan = {
+  id: string;
+  name: string;
+  headline: string;
+  line: string;
+  detail?: string;
+  price: { fig: string; per: string };
+  cta: ReactNode;
+};
+// `included` is what every plan has: one checklist, not a row of repeats.
+type Table = {
+  plans: readonly Plan[];
+  sections: readonly Section[];
+  included: readonly string[];
+  featured: number;
+  ctaNote: string;
+};
 
 const big = (fig: string, per?: string) => (
   <span>
@@ -83,16 +100,21 @@ function ctaClass(i: number, featured: number) {
 function collegeTable(): Table {
   const P = COLLEGE_PLANS;
   const featured = P.findIndex((p) => p.id === "program");
-  const included = P.map(() => "Included");
   return {
     featured,
     ctaNote: "A 20-minute call on Zoom",
-    note: FASTER_TURNAROUND_LINE,
+    included: [
+      `Every match ${VERIFIED}`,
+      "Roster, roles and Team Home",
+      "Team film and opponent scouting",
+      "Team digests",
+    ],
     plans: P.map((p, i) => ({
       id: p.id,
       name: p.name,
-      headline: `About ${p.spring.matches} verified matches`,
+      headline: `About ${p.spring.matches} verified matches in spring`,
       line: p.covers,
+      detail: `${p.covers}. ${p.spring.hours} hours of video in spring.`,
       price: { fig: usd(p.spring.price), per: "spring" },
       cta: (
         <BookCallButton
@@ -106,29 +128,29 @@ function collegeTable(): Table {
     sections: [
       {
         rows: [
-          { label: "Spring season", hint: SPRING_SEASON, big: true, cells: P.map((p) => big(usd(p.spring.price))) },
-          { label: "Full year", hint: FULL_YEAR_SEASON, cells: P.map((p) => usd(p.fullYear.price)) },
+          {
+            label: "Spring season",
+            hint: SPRING_SEASON,
+            big: true,
+            cells: P.map((p) => figure(big(usd(p.spring.price)), `${p.spring.hours} hours of video`)),
+          },
+          {
+            label: "Full year",
+            hint: FULL_YEAR_SEASON,
+            cells: P.map((p) =>
+              figure(usd(p.fullYear.price), `About ${p.fullYear.matches} matches · ${p.fullYear.hours} hours`),
+            ),
+          },
         ],
       },
       {
-        title: "What you get",
+        title: "What’s different",
         rows: [
-          {
-            label: "Match video, spring",
-            cells: P.map((p) => figure(`About ${p.spring.matches} matches`, `${p.spring.hours} hours of video`)),
-          },
-          {
-            label: "Match video, full year",
-            cells: P.map((p) => figure(`About ${p.fullYear.matches} matches`, `${p.fullYear.hours} hours of video`)),
-          },
-          { label: VERIFIED, cells: P.map(() => "Every match") },
           { label: "Team size", cells: P.map((p) => `Up to ${p.rosterCap} people`) },
-          { label: "Roster, roles and Team Home", cells: included },
-          { label: "Team film and opponent scouting", cells: included },
-          { label: "Team digests", cells: included },
           {
-            label: "Ask, shared by the team",
-            cells: P.map((p) => `${p.askPool.toLocaleString("en-US")} questions a month`),
+            label: "Ask questions",
+            hint: "Shared by the team",
+            cells: P.map((p) => `${p.askPool.toLocaleString("en-US")} a month`),
           },
         ],
       },
@@ -140,17 +162,20 @@ function playerTable(): Table {
   const P = PLAYER_PLANS;
   const featured = P.findIndex((p) => p.id === "player");
   const free = (p: (typeof P)[number]) => p.id === "free";
-  const included = P.map(() => "Included");
   return {
     featured,
     ctaNote: "Monthly or yearly at sign-up",
+    included: [
+      "Unlimited SwingVision imports",
+      "Stats, court charts and film",
+      "Fix any point yourself",
+      "Share a match by link",
+    ],
     plans: P.map((p, i) => ({
       id: p.id,
       name: p.name,
       headline: playerHeadline(p),
-      line: free(p)
-        ? "Unlimited SwingVision imports"
-        : `${p.hours} hours of match video · every match verified`,
+      line: free(p) ? "No video hours. Add hours any time." : `${p.hours} hours of match video`,
       price: free(p) ? { fig: "$0", per: "free" } : { fig: usd(p.monthly), per: "a month" },
       cta: (
         <a
@@ -174,52 +199,51 @@ function playerTable(): Table {
           },
           {
             label: "Your first month",
+            hint: "New customers, monthly billing",
             cells: P.map((p) =>
               free(p)
-                ? muted("Always free", p.id)
-                : figure(
-                    usd(firstMonthPrice(p)),
-                    `Then ${usd(p.monthly)} a month. New customers, monthly billing.`,
-                    `${FIRST_MONTH_DISCOUNT_PERCENT}% off`,
-                  ),
+                ? muted("Free", p.id)
+                : figure(usd(firstMonthPrice(p)), `Then ${usd(p.monthly)} a month`, `${FIRST_MONTH_DISCOUNT_PERCENT}% off`),
             ),
           },
           {
             label: "Billed yearly",
+            hint: "Paid once a year",
             cells: P.map((p) =>
               free(p)
-                ? muted("Nothing to pay", p.id)
-                : figure(
-                    `${usd(p.yearly)} a year`,
-                    `That’s ${usd(yearlyPerMonth(p))} a month, paid once a year.`,
-                    `Save ${usd(yearlySaving(p))}`,
-                  ),
+                ? muted("Free", p.id)
+                : figure(`${usd(p.yearly)} a year`, `${usd(yearlyPerMonth(p))} a month`, `Save ${usd(yearlySaving(p))}`),
             ),
           },
         ],
       },
       {
-        title: "What you get",
+        title: "What’s different",
         rows: [
-          {
-            label: "Match video each month",
-            cells: P.map((p) =>
-              free(p) ? muted("None. Add hours any time", p.id) : figure(`About ${p.matches} matches`, `${p.hours} hours of video`),
-            ),
-          },
-          { label: "SwingVision imports", cells: P.map(() => "Unlimited") },
-          { label: "Stats, court charts and film", cells: included },
-          { label: "Fix any point yourself", cells: included },
-          { label: "Share a match by link", cells: included },
           { label: VERIFIED, cells: P.map((p) => (p.verified ? "Every match" : null)) },
           {
-            label: "Ask, in Advantage or your AI app",
-            cells: P.map((p) => (p.ask === null ? "Unlimited" : `${p.ask} questions a month`)),
+            label: "Ask questions",
+            hint: "In Advantage or your AI app",
+            cells: P.map((p) => (p.ask === null ? "Unlimited" : `${p.ask} a month`)),
           },
         ],
       },
     ],
   };
+}
+
+// The shared features as a checklist, in the table and in the phone list.
+function Checks({ items, className }: { items: readonly string[]; className: string }) {
+  return (
+    <ul className={className}>
+      {items.map((x) => (
+        <li key={x}>
+          <Check size={16} strokeWidth={2} aria-hidden="true" />
+          {x}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 // Built once: they read only module constants.
@@ -270,11 +294,16 @@ function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
                 ))}
               </Fragment>
             ))}
-            {table.note ? (
-              <tr className="pr-note">
-                <td colSpan={cols + 1}>{table.note}</td>
-              </tr>
-            ) : null}
+            <tr className="pr-sec">
+              <th scope="rowgroup" colSpan={cols + 1}>
+                On every plan
+              </th>
+            </tr>
+            <tr className="pr-every">
+              <td colSpan={cols + 1}>
+                <Checks items={table.included} className="pr-checks" />
+              </td>
+            </tr>
             <tr className="pr-ctas">
               <td className="pr-cta-note">{table.ctaNote}</td>
               {table.plans.map((p, i) => (
@@ -322,7 +351,7 @@ function PlanList({ table }: { table: Table }) {
               <ChevronDown className="pr-item-chev" size={18} strokeWidth={1.8} aria-hidden="true" />
             </button>
             <div className="pr-item-body" id={id} hidden={!isOpen}>
-              <p className="pr-item-line">{p.line}</p>
+              <p className="pr-item-line">{p.detail ?? p.line}</p>
               {table.sections.map((sec, si) => (
                 <Fragment key={si}>
                   {sec.title ? <p className="pr-item-sec">{sec.title}</p> : null}
@@ -331,14 +360,18 @@ function PlanList({ table }: { table: Table }) {
                       .filter((r) => !r.big)
                       .map((r) => (
                         <div key={r.label}>
-                          <dt>{r.label}</dt>
+                          <dt>
+                            {r.label}
+                            {r.hint ? <span className="pr-sub">{r.hint}</span> : null}
+                          </dt>
                           <dd>{r.cells[i] === null ? muted("Not included") : r.cells[i]}</dd>
                         </div>
                       ))}
                   </dl>
                 </Fragment>
               ))}
-              {table.note ? <p className="pr-item-note">{table.note}</p> : null}
+              <p className="pr-item-sec">On every plan</p>
+              <Checks items={table.included} className="pr-item-checks" />
               <div className="pr-item-cta">
                 {p.cta}
                 <span className="pr-cta-note">{table.ctaNote}</span>
@@ -450,6 +483,7 @@ export function PricingBody({
               <>
                 <span>Hours last until the end of your season.</span>
                 <span>A second team at the same school is {SECOND_TEAM_DISCOUNT_PERCENT}% off.</span>
+                <span>{FASTER_TURNAROUND_LINE}</span>
                 <span>
                   Rather write? <a href="/contact#write">Send us a message</a> and we reply with a quote.
                 </span>
