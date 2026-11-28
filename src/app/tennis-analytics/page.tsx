@@ -8,7 +8,7 @@ import { EXPORT_GUIDE_HREF, RECORDING_GUIDE_HREF } from "@/lib/match-video";
 import { pageMetadata } from "@/lib/metadata";
 import { articleLd, faqPageLd } from "@/lib/structured-data";
 import { PLAN_FAQ } from "@/lib/plan-faq";
-import { COLLEGE_PLANS, FREE_MATCH_LINE, FREE_MATCH_OFFER, usd } from "@/lib/plans";
+import { COLLEGE_PLANS, usd } from "@/lib/plans";
 import { FreeMatchLink, TalkToUsLink } from "@/components/perspective/cta-links";
 import "./tennis-analytics.css";
 
@@ -211,14 +211,14 @@ export default function Page() {
             <div className="ta-lane">
               <span className="ta-label">Players</span>
               <h3>See your own game in numbers.</h3>
-              <p>Track your serve, your errors and your trends from one match to the next.{FREE_MATCH_OFFER ? ` ${FREE_MATCH_LINE}` : ""}</p>
+              <p>Track your serve, your errors and your trends from one match to the next.</p>
               <FreeMatchLink className="btn btn-primary" placement="tennis-analytics" icon={false} />
             </div>
             <div className="ta-lane">
               <span className="ta-label">Coaches and programs</span>
               <h3>Every dual, every court, one page.</h3>
               <p>
-                College plans cover your full roster, from {usd(COLLEGE_PLANS[0].spring.price)} for the spring season.{" "}
+                College plans start at {usd(COLLEGE_PLANS[0].spring.price)} for the spring season.{" "}
                 <Link href="/pricing">See pricing</Link>
               </p>
               <TalkToUsLink className="btn btn-ink" placement="tennis-analytics" />

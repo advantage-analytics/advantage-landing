@@ -12,9 +12,8 @@ import { PRICING_QA } from "@/lib/plan-faq";
 import {
   COLLEGE_PAYMENT_METHODS,
   COLLEGE_PLANS,
-  ENTRY_COACH_PLAN,
-  FREE_MATCH_LINE,
-  FREE_MATCH_OFFER,
+  ENTRY_PLAYER_PLAN,
+  FREE_LINE,
   MAX_INSTALLMENTS,
   PRICE_LOCK_MONTHS,
   SECOND_TEAM_DISCOUNT_PERCENT,
@@ -25,13 +24,13 @@ import { PricingBody } from "./pricing-plans";
 import "./pricing.css";
 
 const title = "Pricing: Advantage tennis analytics plans";
-const description = `Plans for college programs from ${usd(COLLEGE_PLANS[0].spring.price)} a spring season, and for players and coaches from ${usd(ENTRY_COACH_PLAN.monthly)} a month. Paid plans include ${VERIFIED}.`;
+const description = `Plans for college programs from ${usd(COLLEGE_PLANS[0].spring.price)} a spring season, and for players from ${usd(ENTRY_PLAYER_PLAN.monthly)} a month. Paid plans include ${VERIFIED}.`;
 
 export const metadata = pageMetadata({ title, description, path: "/pricing" });
 
 
 /* /pricing. The mesh masthead, then the plans for the chosen audience (college
-   programs or players and coaches), how colleges pay, what every paid plan
+   programs or players), how colleges pay, what every paid plan
    returns, the questions and the navy close. Every figure comes from
    lib/plans. The bands are rendered here; PricingBody (pricing-plans.tsx)
    holds the switch and the table and picks which bands show. */
@@ -96,8 +95,7 @@ const payBand = (
   </section>
 );
 
-// Grey then white for colleges; pricing.css swaps the two for players and
-// coaches, where the college band above them is hidden.
+// Grey then white for colleges; pricing.css swaps the two for players, where the college band above them is hidden.
 const afterBands = (
   <>
     <section className="band heads-centered" id="included">
@@ -106,7 +104,7 @@ const afterBands = (
           eyebrow="Every paid plan"
           title="What comes back"
           tail="from every match."
-          aside="Plans differ in hours, not in what you see."
+          aside="Plans differ in how many matches, not in what you see."
         />
         <div className="sub-panel pr-included reveal">
           {INCLUDED.map((x) => (
@@ -149,7 +147,7 @@ const closeIndividual = (
   <FinalBand
     title="Start with the match you already filmed."
     placement="pricing-final"
-    note={FREE_MATCH_OFFER ? FREE_MATCH_LINE : null}
+    note={FREE_LINE}
   />
 );
 
@@ -161,11 +159,11 @@ export default function Page() {
           eyebrow="Pricing"
           title={
             <>
-              Pay for the hours <br className="pv-br" />
-              of tennis you film.
+              Plans sized to the matches <br className="pv-br" />
+              you play.
             </>
           }
-          sub="Every paid plan gets the same breakdown, with a reviewer checking every point. Plans differ only in how many hours of video you upload. No hardware to buy."
+          sub="Every paid plan gets the same breakdown, with a reviewer checking every point. Plans differ only in how many matches you upload. No hardware to buy."
           actions={
             <>
               <a className="hbtn hbtn-white" href="#plans">
@@ -176,7 +174,7 @@ export default function Page() {
               </a>
             </>
           }
-          foot={FREE_MATCH_OFFER ? FREE_MATCH_LINE : undefined}
+          foot={FREE_LINE}
         />
       }
     >

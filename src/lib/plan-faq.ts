@@ -6,34 +6,33 @@
 import { VIDEO_MIN_RESOLUTION } from "./match-video";
 import {
   COLLEGE_PLANS,
-  ENTRY_COACH_PLAN,
+  ENTRY_PLAYER_PLAN,
   EXTRA_HOUR_PRICE,
-  FREE_MATCH_LINE,
-  FREE_MATCH_OFFER,
+  EXTRA_HOURS_VALID_MONTHS,
+  EXTRA_MATCH_PRICE,
+  FREE_LINE,
   HOURS_PER_MATCH,
-  PRIORITY_ADDON_PERCENT,
-  RUSH_PRICE,
   VERIFIED,
   usd,
 } from "./plans";
 
 export type Qa = { q: string; a: string };
 
-const coach = ENTRY_COACH_PLAN;
+const player = ENTRY_PLAYER_PLAN;
 const starter = COLLEGE_PLANS[0];
 
 export const PLAN_FAQ = {
   cost: {
     q: "What does it cost?",
-    a: `${FREE_MATCH_OFFER ? `${FREE_MATCH_LINE} ` : ""}Plans for players and coaches start at ${usd(coach.monthly)} a month. College plans start at ${usd(starter.spring.price)} for the spring season.`,
+    a: `${FREE_LINE} Plans for players start at ${usd(player.monthly)} a month. College plans start at ${usd(starter.spring.price)} for the spring season.`,
   },
   verified: {
     q: `What does ${VERIFIED} mean?`,
     a: "Advantage Intelligence reads your match video first. On paid plans a reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark.",
   },
   hours: {
-    q: "What counts as an hour?",
-    a: `An hour of match video analyzed. Plans are charged in hours. A singles match is about ${HOURS_PER_MATCH} hours of video, so the match counts beside each plan are an estimate.`,
+    q: "How far do my hours go?",
+    a: `A singles match is about ${HOURS_PER_MATCH} hours of video. Longer matches use more. Plans are charged in hours, so the match counts beside each plan are an estimate.`,
   },
   video: {
     q: "What video works?",
@@ -45,11 +44,11 @@ export const PLAN_FAQ = {
   },
   moreHours: {
     q: "What about unused and extra hours?",
-    a: `You can buy extra hours at ${usd(EXTRA_HOUR_PRICE)} each at any time. We email you at 80% of your hours and when they run out. Monthly hours do not carry over to the next month.`,
+    a: `Extra hours are ${usd(EXTRA_HOUR_PRICE)} an hour, about ${usd(EXTRA_MATCH_PRICE)} per extra match, on any plan, Free included. They last ${EXTRA_HOURS_VALID_MONTHS} months. We use your plan’s hours first, then the extra hours that expire soonest. Plan hours don’t carry over. On Free, matches aren’t verified. We email you at 80% of your hours and when they run out.`,
   },
   speeds: {
-    q: "What are Priority and Rush?",
-    a: `Every match is Standard unless you choose otherwise. Priority moves your match up the line, and Rush moves it to the front. Rush is ${usd(RUSH_PRICE)} a match. Priority is included on Elite and a ${PRIORITY_ADDON_PERCENT}% add-on on Program.`,
+    q: "Can I get a match back faster?",
+    a: "Not yet. Faster turnaround (Rush and Priority) is coming soon. You get an email when each match is ready.",
   },
   // LEGAL REVIEW / CONFIRM: keep in step with Privacy Policy §3 (who sees
   // match video) and the Guardian Terms.
@@ -60,11 +59,19 @@ export const PLAN_FAQ = {
   doubles: { q: "Does doubles work?", a: "Not yet. Doubles can’t be uploaded yet; singles only for now." },
   switching: {
     q: "Can we switch plans?",
-    a: "Yes. Email us and we move you up, or down at your next renewal.",
+    a: "Yes. Move up any time: the new plan and its hours start that day, with credit for the unused part of your old plan. Moving down or canceling takes effect at your next renewal. Colleges, email us.",
   },
   accounts: {
     q: "Do players need their own account?",
     a: "Yes. Each player signs in with their own account and joins the team. Everyone in the team workspace can see the team's film.",
+  },
+  onePlayer: {
+    q: "Can one plan cover two players?",
+    a: "No. Each plan covers one player. A coach working with two players needs two plans, and so does a family with two juniors.",
+  },
+  coach: {
+    q: "Can my coach use my plan?",
+    a: "Yes. Share any match with your coach by link; they don’t need a plan to watch it. A coach who works with just you can also run your plan for you.",
   },
   ai: {
     q: "Can I use Advantage with my AI app?",
@@ -87,4 +94,6 @@ export const PRICING_QA: readonly Qa[] = [
   PLAN_FAQ.doubles,
   PLAN_FAQ.switching,
   PLAN_FAQ.accounts,
+  PLAN_FAQ.onePlayer,
+  PLAN_FAQ.coach,
 ];

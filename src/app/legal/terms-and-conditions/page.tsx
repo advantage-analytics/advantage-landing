@@ -166,9 +166,16 @@ export default function Page() {
                 Each account includes a monthly allowance of video analysis hours. The allowance depends on
                 the type of account, is shown in the Service, and resets each month.
               </p>
+              {/* LEGAL REVIEW / CONFIRM: one person per account and the spend
+                  order are new for the 2027 plans. */}
               <p>
-                You can buy additional hours in packs. Purchased hours are valid for 12 months from the date
-                of purchase. Prices are shown before you pay, and payments are processed by our payment
+                A personal account and its plan are for one person: the player, or a coach working with
+                that one player. A plan can&rsquo;t be shared between players.
+              </p>
+              <p>
+                You can buy additional hours at any time. Purchased hours are valid for 12 months from the
+                date of purchase. Your plan&rsquo;s monthly hours are used first, then purchased hours, soonest
+                to expire first. Prices are shown before you pay, and payments are processed by our payment
                 provider.
               </p>
               <p>

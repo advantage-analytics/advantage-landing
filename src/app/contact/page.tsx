@@ -5,7 +5,6 @@ import { FreeMatchLink } from "@/components/perspective/cta-links";
 import { WalkthroughCalendar } from "@/components/perspective/walkthrough-band";
 import { pageMetadata } from "@/lib/metadata";
 import { CAL_WALKTHROUGH_URL, CONTACT_EMAIL } from "@/lib/links";
-import { FREE_MATCH_OFFER } from "@/lib/plans";
 import { ContactForm } from "./contact-form";
 import "./contact.css";
 
@@ -81,13 +80,12 @@ export default function Page() {
           <div className="sub-panel ct-ways reveal">
             <FreeMatchLink className="ct-way" placement="contact-ways" icon={false}>
               <CloudUpload size={22} strokeWidth={1.5} aria-hidden="true" />
-              <h3>{FREE_MATCH_OFFER ? "Upload a free match" : "Upload a match"}</h3>
+              <h3>Sign up free</h3>
               <p>
-                Players: no call needed.{FREE_MATCH_OFFER ? " Your first match is free," : ""} and you get an email when
-                the breakdown is ready.
+                Players: no call needed. Sign up, and you get an email when each breakdown is ready.
               </p>
               <span className="go">
-                {FREE_MATCH_OFFER ? "Upload a free match" : "Sign up"}
+                Sign up free
                 <ArrowUpRight className="out" size={15} strokeWidth={1.8} aria-hidden="true" />
               </span>
             </FreeMatchLink>

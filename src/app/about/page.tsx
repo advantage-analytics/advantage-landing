@@ -5,7 +5,7 @@ import { LiveDots } from "@/components/perspective/live-dots";
 import { FreeMatchLink, TalkToUsLink } from "@/components/perspective/cta-links";
 import { FinalBand } from "@/components/perspective/final-band";
 import { pageMetadata } from "@/lib/metadata";
-import { FREE_MATCH_LINE, FREE_MATCH_OFFER } from "@/lib/plans";
+import { FREE_LINE } from "@/lib/plans";
 import "./about.css";
 
 export const metadata = pageMetadata({
@@ -176,7 +176,7 @@ export default function Page() {
       <FinalBand
         title="See what your match says about your game."
         placement="about-final"
-        note={FREE_MATCH_OFFER ? FREE_MATCH_LINE : null}
+        note={FREE_LINE}
       />
     </PageFrame>
   );
