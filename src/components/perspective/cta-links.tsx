@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { trackCta } from "@/lib/analytics";
-import { FREE_MATCH_OFFER, salesHref, signUpHref } from "@/lib/plans";
+import { salesHref, signUpHref } from "@/lib/plans";
 
 /* The site's two ways in, as links with click tracking. A client leaf so the
    bands that hold them (the final band, the pricing page) can stay server
@@ -18,8 +18,9 @@ type Props = {
   onClick?: () => void;
 };
 
-// Sign-up in the dashboard. While the free first match is on offer the button
-// says so; without it, the same button is a plain sign-up.
+// Sign-up in the dashboard, on the free plan. (The name is historical: there
+// is no free match any more; the analytics event keeps its old name so the
+// funnel stays comparable.)
 export function FreeMatchLink({ className, placement, children, icon = 16, onClick }: Props) {
   return (
     <a
@@ -32,7 +33,7 @@ export function FreeMatchLink({ className, placement, children, icon = 16, onCli
         onClick?.();
       }}
     >
-      {children ?? (FREE_MATCH_OFFER ? "Upload a free match" : "Sign up")}
+      {children ?? "Sign up free"}
       {icon ? <ArrowUpRight size={icon} aria-hidden="true" /> : null}
     </a>
   );

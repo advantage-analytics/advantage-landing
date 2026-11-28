@@ -1,11 +1,13 @@
 import { CONTACT_EMAIL } from "@/lib/links";
 import { absoluteUrl } from "@/lib/site";
 import {
-  COACH_PLANS,
   COLLEGE_PLANS,
   EXTRA_HOUR_PRICE,
-  FREE_MATCH_OFFER,
+  EXTRA_MATCH_PRICE,
+  FASTER_TURNAROUND_LINE,
+  FREE_LINE,
   HOURS_PER_MATCH,
+  PLAYER_PLANS,
   VERIFIED,
   usd,
 } from "@/lib/plans";
@@ -17,15 +19,16 @@ import {
 export const dynamic = "force-static";
 
 export function GET() {
-  const coach = COACH_PLANS.filter((p) => p.id !== "free")
+  const free = PLAYER_PLANS.find((p) => p.id === "free")!;
+  const players = PLAYER_PLANS.filter((p) => p.id !== "free")
     .map(
       (p) =>
-        `- ${p.name}: ${usd(p.monthly)} a month or ${usd(p.yearly)} a year, ${p.hours} hours of video a month (about ${p.matches} singles matches). Every match is ${VERIFIED}.`,
+        `- ${p.name}: ${usd(p.monthly)} a month or ${usd(p.yearly)} a year, about ${p.matches} verified singles matches a month (${p.hours} hours of video). Unlimited Ask questions.`,
     )
     .join("\n");
   const college = COLLEGE_PLANS.map(
     (p) =>
-      `- ${p.name}: ${usd(p.spring.price)} for the spring season (${p.spring.hours} hours, about ${p.spring.matches} matches) or ${usd(p.fullYear.price)} for the full year (${p.fullYear.hours} hours, about ${p.fullYear.matches} matches). Every match is ${VERIFIED}.`,
+      `- ${p.name}: ${usd(p.spring.price)} for the spring season (about ${p.spring.matches} verified matches, ${p.spring.hours} hours) or ${usd(p.fullYear.price)} for the full year (about ${p.fullYear.matches} verified matches, ${p.fullYear.hours} hours). Up to ${p.rosterCap} people, ${p.askPool.toLocaleString("en-US")} Ask questions a month shared by the team.`,
   ).join("\n");
   const body = `# Advantage
 
@@ -41,16 +44,16 @@ export function GET() {
 
 ## Who it is for
 
-- Players who compete, from league players to college athletes
-- Private coaches
+- Players who compete, from league players to college athletes, and a coach who works with one player
 - College programs, with every player on the roster
 
 ## Pricing
 
-Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(EXTRA_HOUR_PRICE)} each.
-${FREE_MATCH_OFFER ? "\nYour first match is free: Advantage Intelligence stats and film for one match, not verified.\n" : ""}
-Players and coaches:
-${coach}
+Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(EXTRA_HOUR_PRICE)} an hour (about ${usd(EXTRA_MATCH_PRICE)} per extra match) on any plan. Every match on a paid plan is ${VERIFIED}. ${FASTER_TURNAROUND_LINE}
+
+Players (one player per plan):
+- Free: ${FREE_LINE} Unlimited SwingVision imports and ${free.ask} Ask questions a month; no video hours included.
+${players}
 
 College programs:
 ${college}
@@ -63,7 +66,7 @@ Advantage was built in Los Angeles, California, by Cj Gimena, a former collegiat
 
 - [Tennis analytics, explained](${absoluteUrl("/tennis-analytics")}): what tennis analytics is, which numbers matter, and how to get them from match video
 - [Home](${absoluteUrl("/")}): how Advantage works and what you see after an upload
-- [Pricing](${absoluteUrl("/pricing")}): every plan, for players, coaches and college programs
+- [Pricing](${absoluteUrl("/pricing")}): every plan, for players and college programs
 - [Recording guide](${absoluteUrl("/recording-guide")}): where to put the camera and which settings to use when filming a match
 - [Export guide](${absoluteUrl("/export-guide")}): how to get the match video off a phone, GoPro or court camera
 - [Use Advantage in your AI app](${absoluteUrl("/mcp")}): connect Claude, ChatGPT or any MCP app to an Advantage account

@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL } from "./links";
 import { absoluteUrl } from "./site";
-import { COLLEGE_PLANS, ENTRY_COACH_PLAN, FREE_MATCH_OFFER, OFFERED_COACH_PLANS } from "./plans";
+import { COLLEGE_PLANS, PLAYER_PLANS } from "./plans";
 
 // schema.org objects for the JSON-LD on each page. Every fact here is one the
 // visible pages already state; structured data that says more than the page
@@ -54,10 +54,10 @@ export function softwareApplicationLd() {
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "USD",
-      lowPrice: String(FREE_MATCH_OFFER ? 0 : ENTRY_COACH_PLAN.monthly),
+      lowPrice: String(Math.min(...PLAYER_PLANS.map((p) => p.monthly))),
       highPrice: String(Math.max(...COLLEGE_PLANS.map((p) => p.fullYear.price))),
       url: absoluteUrl("/pricing"),
-      offers: OFFERED_COACH_PLANS.map((p) => ({
+      offers: PLAYER_PLANS.map((p) => ({
         "@type": "Offer",
         name: p.name,
         price: String(p.monthly),

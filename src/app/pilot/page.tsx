@@ -39,7 +39,7 @@ const TERMS: readonly { k: string; v: string; s: string }[] = [
 const NEXT: readonly { task: string; when: string; name: string; href: string }[] = [
   {
     task: "See the college plans",
-    when: `Priced by the season, from ${usd(COLLEGE_PLANS[0].spring.price)} for spring. Every plan covers your full roster.`,
+    when: `Priced by the season, from ${usd(COLLEGE_PLANS[0].spring.price)} for spring. Every match verified.`,
     name: "Pricing",
     href: "/pricing",
   },

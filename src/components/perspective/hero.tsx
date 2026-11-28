@@ -7,7 +7,6 @@ import { DashboardHome } from "./dashboard-home";
 import { LiveDots } from "./live-dots";
 import { useScaleToFit } from "@/lib/use-scale-to-fit";
 import { trackEvent } from "@/lib/analytics";
-import { FREE_MATCH_OFFER } from "@/lib/plans";
 import { FreeMatchLink, TalkToUsLink } from "./cta-links";
 
 /* ===========================================================
@@ -40,8 +39,8 @@ const HERO_PHOTO = {
 const EXT_SRC = getImageProps({ src: HERO_PHOTO.src, alt: "", width: 640 }).props.src;
 
 // One small line above the headline: what this is, since the headline never
-// says "tennis", and the free offer beside it while there is one.
-const HERO_EYEBROW = FREE_MATCH_OFFER ? "Tennis analysis · First match free" : "Tennis analytics from match video";
+// says "tennis".
+const HERO_EYEBROW = "Tennis analytics from match video";
 
 /* Headline options, all outcome-first and readable with zero context
    (a visitor may land here straight from a creator's link):
@@ -122,7 +121,7 @@ function HeroScreen() {
   );
 }
 
-// The two ways in: sign-up for players and coaches, and /contact (the
+// The two ways in: sign-up for players, and /contact (the
 // walkthrough calendar and the message form) for college programs. `hero_cta_clicked` says which one was pressed.
 function HeroActions() {
   return (

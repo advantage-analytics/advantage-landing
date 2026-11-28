@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { FreeMatchLink, TalkToUsLink } from "./cta-links";
-import { FREE_MATCH_LINE, FREE_MATCH_OFFER } from "@/lib/plans";
 import { LiveDots } from "./live-dots";
 
 /* The page's one dark band: the closing ask and the hero's two buttons again.
@@ -14,10 +13,10 @@ import { LiveDots } from "./live-dots";
    the two default buttons and tag their clicks. */
 export function FinalBand({
   eyebrow = "Get started",
-  title = FREE_MATCH_OFFER ? FREE_MATCH_LINE : "Start with the match you already filmed.",
+  title = "Start with the match you already filmed.",
   placement = "home-final",
   actions,
-  note = "Start with the match you already filmed.",
+  note = null,
 }: {
   eyebrow?: ReactNode;
   title?: ReactNode;
