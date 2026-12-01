@@ -891,7 +891,10 @@ section.band.final-band, .navy-surface { background: linear-gradient(135deg, #14
 /* Brand: two logos stacked, cross-faded between states. */
 .site-nav-brand { position: relative; display: inline-flex; align-items: center; }
 .site-logo { height: 24px; width: auto; display: block; transition: opacity .28s ease; }
-.site-logo-dark { position: absolute; inset: 0; opacity: 0; }
+/* margin-block:auto centers the absolute logo when the brand link is taller
+   than the logo (the 44px touch target on mobile); without it the dark logo
+   pins to the top while the white one sits centered. */
+.site-logo-dark { position: absolute; inset: 0; margin-block: auto; opacity: 0; }
 .site-nav.is-solid .site-logo-white { opacity: 0; }
 .site-nav.is-solid .site-logo-dark { opacity: 1; }
 
