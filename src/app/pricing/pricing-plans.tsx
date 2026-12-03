@@ -21,7 +21,6 @@ import {
   signUpHref,
   usd,
   yearlyPerMonth,
-  yearlySaving,
 } from "@/lib/plans";
 
 /* The plans on /pricing and the one switch the rest of the page follows:
@@ -201,7 +200,7 @@ function playerTable(): Table {
             cells: P.map((p) =>
               free(p)
                 ? muted("Free", p.id)
-                : figure(`${usd(p.yearly)} a year`, `${usd(yearlyPerMonth(p))} a month`, `Save ${usd(yearlySaving(p))}`),
+                : figure(`${usd(p.yearly)} a year`, `${usd(yearlyPerMonth(p))} a month`, "1 month free"),
             ),
           },
         ],
