@@ -21,8 +21,6 @@ export const EXTRA_HOUR_PRICE = 35;
 // What an extra singles match comes to at EXTRA_HOUR_PRICE, rounded.
 export const EXTRA_MATCH_PRICE = 60;
 export const EXTRA_HOURS_VALID_MONTHS = 12;
-// Monthly billing only, first-time customers; the dashboard applies it.
-export const FIRST_MONTH_DISCOUNT_PERCENT = 30;
 export const SECOND_TEAM_DISCOUNT_PERCENT = 20;
 export const MAX_INSTALLMENTS = 5;
 export const PRICE_LOCK_MONTHS = 12;
@@ -74,11 +72,6 @@ export const ENTRY_PLAYER_PLAN = PLAYER_PLANS.find((p) => p.id === "player")!;
 /** "About 3 verified matches a month", the line under a paid plan's name. */
 export function playerHeadline(p: PlayerPlan): string {
   return p.matches ? `About ${p.matches} verified matches a month` : FREE_LINE.replace(/\.$/, "");
-}
-
-/** The first month's price with the first-month offer. */
-export function firstMonthPrice(p: PlayerPlan): number {
-  return Math.round(p.monthly * (100 - FIRST_MONTH_DISCOUNT_PERCENT)) / 100;
 }
 
 /** What paying yearly saves against twelve monthly payments. */

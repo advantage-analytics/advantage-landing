@@ -11,14 +11,12 @@ import {
   EXTRA_HOURS_VALID_MONTHS,
   EXTRA_MATCH_PRICE,
   FASTER_TURNAROUND_LINE,
-  FIRST_MONTH_DISCOUNT_PERCENT,
   FULL_YEAR_SEASON,
   HOURS_PER_MATCH,
   PLAYER_PLANS,
   SECOND_TEAM_DISCOUNT_PERCENT,
   SPRING_SEASON,
   VERIFIED,
-  firstMonthPrice,
   playerHeadline,
   signUpHref,
   usd,
@@ -196,15 +194,6 @@ function playerTable(): Table {
             label: "Billed monthly",
             big: true,
             cells: P.map((p) => (free(p) ? big("$0") : big(usd(p.monthly), "a month"))),
-          },
-          {
-            label: "Your first month",
-            hint: "New customers, monthly billing",
-            cells: P.map((p) =>
-              free(p)
-                ? muted("Free", p.id)
-                : figure(usd(firstMonthPrice(p)), `Then ${usd(p.monthly)} a month`, `${FIRST_MONTH_DISCOUNT_PERCENT}% off`),
-            ),
           },
           {
             label: "Billed yearly",
