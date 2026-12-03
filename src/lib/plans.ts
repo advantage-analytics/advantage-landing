@@ -74,11 +74,6 @@ export function playerHeadline(p: PlayerPlan): string {
   return p.matches ? `About ${p.matches} verified matches a month` : FREE_LINE.replace(/\.$/, "");
 }
 
-/** What paying yearly saves against twelve monthly payments. */
-export function yearlySaving(p: PlayerPlan): number {
-  return p.monthly * 12 - p.yearly;
-}
-
 /** The yearly price spread over twelve months. */
 export function yearlyPerMonth(p: PlayerPlan): number {
   return Math.round((p.yearly / 12) * 100) / 100;
