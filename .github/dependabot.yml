@@ -1,0 +1,21 @@
+# Keeps npm packages current.
+#
+# Every Monday Dependabot opens one grouped PR with all patch and minor
+# updates, plus one PR per major update so a breaking change never hides
+# inside the batch. Check the Vercel preview before merging.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Los_Angeles
+    open-pull-requests-limit: 5
+    groups:
+      safe-updates:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope
