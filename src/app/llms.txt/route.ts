@@ -38,7 +38,7 @@ export function GET() {
 
 - First serve percentage, and points won behind the first and second serve
 - Break points saved and return games won
-- How points ended: winners and aces against unforced errors and double faults
+- How points ended: winners, aces and service winners against errors and double faults
 - Rally length, and trends across every match uploaded
 - A short written read on what decided the match (Advantage Intelligence)
 
