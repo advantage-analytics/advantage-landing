@@ -191,7 +191,7 @@ export default function Page() {
             <p className="eg-note">
               Leave <strong>Formats</strong> on <strong>High Efficiency</strong>.
               Most Compatible skips the conversion before upload, but it doubles
-              the file, so a full match goes over {VIDEO_MAX_SIZE}. The screens
+              the file, so a long match can go over {VIDEO_MAX_SIZE}. The screens
               are from iOS 26; older versions word a few of these differently.
             </p>
           </div>
