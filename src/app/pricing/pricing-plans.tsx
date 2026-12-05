@@ -1,6 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { Check, ChevronDown, GraduationCap, UserRound } from "lucide-react";
 import { ProofHead } from "@/components/perspective/band-parts";
 import { BookCallButton } from "@/components/perspective/walkthrough-band";
@@ -45,7 +53,12 @@ import {
 
 type Audience = "college" | "individual";
 type Cell = ReactNode | null; // null: "Not included", in the muted ink
-type Row = { label: string; hint?: string; cells: readonly Cell[]; big?: boolean };
+type Row = {
+  label: string;
+  hint?: string;
+  cells: readonly Cell[];
+  big?: boolean;
+};
 type Section = { title?: string; rows: readonly Row[] };
 // `headline` is the verified-matches line under the name and `line` the
 // quieter one under it; `price` is the headline figure, said once more in the
@@ -118,7 +131,9 @@ function collegeTable(): Table {
           className={ctaClass(i, featured)}
           placement="pricing-plan"
           plan={p.id}
-          onOpen={() => trackEvent("plan_cta_clicked", { plan: p.id, period: "college" })}
+          onOpen={() =>
+            trackEvent("plan_cta_clicked", { plan: p.id, period: "college" })
+          }
         />
       ),
     })),
@@ -129,13 +144,21 @@ function collegeTable(): Table {
             label: "Spring season",
             hint: SPRING_SEASON,
             big: true,
-            cells: P.map((p) => figure(big(usd(p.spring.price)), `${p.spring.hours} hours of video`)),
+            cells: P.map((p) =>
+              figure(
+                big(usd(p.spring.price)),
+                `${p.spring.hours} hours of video`,
+              ),
+            ),
           },
           {
             label: "Full year",
             hint: FULL_YEAR_SEASON,
             cells: P.map((p) =>
-              figure(usd(p.fullYear.price), `About ${p.fullYear.matches} matches · ${p.fullYear.hours} hours`),
+              figure(
+                usd(p.fullYear.price),
+                `About ${p.fullYear.matches} matches · ${p.fullYear.hours} hours`,
+              ),
             ),
           },
         ],
@@ -143,7 +166,10 @@ function collegeTable(): Table {
       {
         title: "What’s different",
         rows: [
-          { label: "Team size", cells: P.map((p) => `Up to ${p.rosterCap} people`) },
+          {
+            label: "Team size",
+            cells: P.map((p) => `Up to ${p.rosterCap} people`),
+          },
           {
             label: "Ask questions",
             hint: "Shared by the team",
@@ -172,15 +198,21 @@ function playerTable(): Table {
       id: p.id,
       name: p.name,
       headline: playerHeadline(p),
-      line: free(p) ? "No video hours. Add hours any time." : `${p.hours} hours of match video`,
-      price: free(p) ? { fig: "$0", per: "free" } : { fig: usd(p.monthly), per: "a month" },
+      line: free(p)
+        ? "No video hours. Add hours any time."
+        : `${p.hours} hours of match video`,
+      price: free(p)
+        ? { fig: "$0", per: "free" }
+        : { fig: usd(p.monthly), per: "a month" },
       cta: (
         <a
           className={ctaClass(i, featured)}
           href={signUpHref(p.id)}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => trackEvent("plan_cta_clicked", { plan: p.id, period: "individual" })}
+          onClick={() =>
+            trackEvent("plan_cta_clicked", { plan: p.id, period: "individual" })
+          }
         >
           {free(p) ? "Sign up free" : `Choose ${p.name} plan`}
         </a>
@@ -192,7 +224,9 @@ function playerTable(): Table {
           {
             label: "Billed monthly",
             big: true,
-            cells: P.map((p) => (free(p) ? big("$0") : big(usd(p.monthly), "a month"))),
+            cells: P.map((p) =>
+              free(p) ? big("$0") : big(usd(p.monthly), "a month"),
+            ),
           },
           {
             label: "Billed yearly",
@@ -200,7 +234,11 @@ function playerTable(): Table {
             cells: P.map((p) =>
               free(p)
                 ? muted("Free", p.id)
-                : figure(`${usd(p.yearly)} a year`, `${usd(yearlyPerMonth(p))} a month`, "1 month free"),
+                : figure(
+                    `${usd(p.yearly)} a year`,
+                    `${usd(yearlyPerMonth(p))} a month`,
+                    "1 month free",
+                  ),
             ),
           },
         ],
@@ -208,11 +246,16 @@ function playerTable(): Table {
       {
         title: "What’s different",
         rows: [
-          { label: VERIFIED, cells: P.map((p) => (p.verified ? "Every match" : null)) },
+          {
+            label: VERIFIED,
+            cells: P.map((p) => (p.verified ? "Every match" : null)),
+          },
           {
             label: "Ask questions",
             hint: "In Advantage or your AI app",
-            cells: P.map((p) => (p.ask === null ? "Unlimited" : `${p.ask} a month`)),
+            cells: P.map((p) =>
+              p.ask === null ? "Unlimited" : `${p.ask} a month`,
+            ),
           },
         ],
       },
@@ -221,7 +264,13 @@ function playerTable(): Table {
 }
 
 // The shared features as a checklist, in the table and in the phone list.
-function Checks({ items, className }: { items: readonly string[]; className: string }) {
+function Checks({
+  items,
+  className,
+}: {
+  items: readonly string[];
+  className: string;
+}) {
   return (
     <ul className={className}>
       {items.map((x) => (
@@ -235,13 +284,22 @@ function Checks({ items, className }: { items: readonly string[]; className: str
 }
 
 // Built once: they read only module constants.
-const TABLES: Record<Audience, Table> = { college: collegeTable(), individual: playerTable() };
+const TABLES: Record<Audience, Table> = {
+  college: collegeTable(),
+  individual: playerTable(),
+};
 
 function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
   const cols = table.plans.length;
-  const tint = (i: number) => (i === table.featured ? "is-featured" : undefined);
+  const tint = (i: number) =>
+    i === table.featured ? "is-featured" : undefined;
   return (
-    <div className="pr-plans" id="pr-plans-panel" role="tabpanel" aria-labelledby={tabId}>
+    <div
+      className="pr-plans"
+      id="pr-plans-panel"
+      role="tabpanel"
+      aria-labelledby={tabId}
+    >
       <PlanList table={table} />
       <div className="mock-frame pr-table-wrap" tabIndex={0}>
         <table className="pr-table">
@@ -336,13 +394,20 @@ function PlanList({ table }: { table: Table }) {
                 <span className="pr-item-fig">{p.price.fig}</span>
                 <span className="pr-per">{p.price.per}</span>
               </span>
-              <ChevronDown className="pr-item-chev" size={18} strokeWidth={1.8} aria-hidden="true" />
+              <ChevronDown
+                className="pr-item-chev"
+                size={18}
+                strokeWidth={1.8}
+                aria-hidden="true"
+              />
             </button>
             <div className="pr-item-body" id={id} hidden={!isOpen}>
               <p className="pr-item-line">{p.detail ?? p.line}</p>
               {table.sections.map((sec, si) => (
                 <Fragment key={si}>
-                  {sec.title ? <p className="pr-item-sec">{sec.title}</p> : null}
+                  {sec.title ? (
+                    <p className="pr-item-sec">{sec.title}</p>
+                  ) : null}
                   <dl className="pr-item-rows">
                     {sec.rows
                       .filter((r) => !r.big)
@@ -350,9 +415,15 @@ function PlanList({ table }: { table: Table }) {
                         <div key={r.label}>
                           <dt>
                             {r.label}
-                            {r.hint ? <span className="pr-sub">{r.hint}</span> : null}
+                            {r.hint ? (
+                              <span className="pr-sub">{r.hint}</span>
+                            ) : null}
                           </dt>
-                          <dd>{r.cells[i] === null ? muted("Not included") : r.cells[i]}</dd>
+                          <dd>
+                            {r.cells[i] === null
+                              ? muted("Not included")
+                              : r.cells[i]}
+                          </dd>
                         </div>
                       ))}
                   </dl>
@@ -372,7 +443,11 @@ function PlanList({ table }: { table: Table }) {
   );
 }
 
-const AUDIENCES: readonly { id: Audience; label: string; Icon: typeof GraduationCap }[] = [
+const AUDIENCES: readonly {
+  id: Audience;
+  label: string;
+  Icon: typeof GraduationCap;
+}[] = [
   { id: "college", label: "College programs", Icon: GraduationCap },
   { id: "individual", label: "Players", Icon: UserRound },
 ];
@@ -400,7 +475,14 @@ export function PricingBody({
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const n = AUDIENCES.length;
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    const next = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : step ? (index + step + n) % n : -1;
+    const next =
+      e.key === "Home"
+        ? 0
+        : e.key === "End"
+          ? n - 1
+          : step
+            ? (index + step + n) % n
+            : -1;
     if (next < 0) return;
     e.preventDefault();
     setTab(AUDIENCES[next].id);
@@ -430,7 +512,9 @@ export function PricingBody({
             className="ps-tabs pr-switch"
             role="tablist"
             aria-label="Who the plans are for"
-            style={{ "--ps-i": index, "--ps-n": AUDIENCES.length } as CSSProperties}
+            style={
+              { "--ps-i": index, "--ps-n": AUDIENCES.length } as CSSProperties
+            }
             onKeyDown={onKey}
           >
             <span className="ps-thumb" aria-hidden="true" />
@@ -455,30 +539,34 @@ export function PricingBody({
             ))}
           </div>
 
-          <PlanTable
-            key={tab}
-            table={TABLES[tab]}
-            tabId={`pr-tab-${tab}`}
-          />
+          <PlanTable key={tab} table={TABLES[tab]} tabId={`pr-tab-${tab}`} />
 
           <p className="pr-terms">
             <span>
-              Extra hours are {usd(EXTRA_HOUR_PRICE)} an hour (about {usd(EXTRA_MATCH_PRICE)} per extra match)
+              Extra hours are {usd(EXTRA_HOUR_PRICE)} an hour (about{" "}
+              {usd(EXTRA_MATCH_PRICE)} per extra match)
               {college ? "." : ", on any plan."}
             </span>
-            <span>A singles match is about {HOURS_PER_MATCH} hours of video. Longer matches use more.</span>
+            <span>
+              A singles match is about {HOURS_PER_MATCH} hours of video. Longer
+              matches use more.
+            </span>
             {college ? (
               <>
                 <span>Hours last until the end of your season.</span>
-                <span>A second team at the same school is {SECOND_TEAM_DISCOUNT_PERCENT}% off.</span>
+                {/* <span>A second team at the same school is {SECOND_TEAM_DISCOUNT_PERCENT}% off.</span> */}
                 <span>{FASTER_TURNAROUND_LINE}</span>
                 <span>
-                  Rather write? <a href="/contact#write">Send us a message</a> and we reply with a quote.
+                  Rather write? <a href="/contact#write">Send us a message</a>{" "}
+                  and we reply with a quote.
                 </span>
               </>
             ) : (
               <>
-                <span>Monthly hours don’t carry over. Extra hours last {EXTRA_HOURS_VALID_MONTHS} months.</span>
+                <span>
+                  Monthly hours don’t carry over. Extra hours last{" "}
+                  {EXTRA_HOURS_VALID_MONTHS} months.
+                </span>
                 <span>One player per plan.</span>
                 <span>Share any match with your coach by link.</span>
               </>
