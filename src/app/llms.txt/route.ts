@@ -5,10 +5,17 @@ import {
   EXTRA_HOUR_PRICE,
   EXTRA_MATCH_PRICE,
   FASTER_TURNAROUND_LINE,
+  FREE_FIRST_MATCH_HOURS,
   FREE_LINE,
   HOURS_PER_MATCH,
+  PLAYER_EXTRA_HOUR_PRICE,
+  PLAYER_EXTRA_MATCH_PRICE,
   PLAYER_PLANS,
+  PLAYER_MONTHLY_HOURS_CAP,
+  PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   VERIFIED,
+  VERIFIED_HOUR_PRICE,
+  VERIFIED_MATCH_PRICE,
   usd,
 } from "@/lib/plans";
 
@@ -23,7 +30,7 @@ export function GET() {
   const players = PLAYER_PLANS.filter((p) => p.id !== "free")
     .map(
       (p) =>
-        `- ${p.name}: ${usd(p.monthly)} a month or ${usd(p.yearly)} a year, about ${p.matches} verified singles matches a month (${p.hours} hours of video). Unlimited Ask questions.`,
+        `- ${p.name}: ${usd(p.monthly)} a month or ${usd(p.yearly)} a year, about ${p.matches} ${p.verified ? `singles matches a month, every one ${VERIFIED}` : "singles matches a month"} (${p.hours} hours of video). Unlimited Ask questions.`,
     )
     .join("\n");
   const college = COLLEGE_PLANS.map(
@@ -49,10 +56,10 @@ export function GET() {
 
 ## Pricing
 
-Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(EXTRA_HOUR_PRICE)} an hour (about ${usd(EXTRA_MATCH_PRICE)} per extra match) on any plan. Every match on a paid plan is ${VERIFIED}. ${FASTER_TURNAROUND_LINE}
+Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour for players on Player (about ${usd(PLAYER_EXTRA_MATCH_PRICE)} per extra match), ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour and verified on Player Verified, and ${usd(EXTRA_HOUR_PRICE)} an hour for college programs (about ${usd(EXTRA_MATCH_PRICE)} per extra match). Every college match is ${VERIFIED}. On Player, ${VERIFIED} can be added to any match for ${usd(VERIFIED_HOUR_PRICE)} an hour of video on top of the plan hours the match uses (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match). A player can use up to ${PLAYER_MONTHLY_HOURS_CAP} hours of video a month in all, extra hours included. Player prices are founding prices, locked for as long as the subscription runs. ${FASTER_TURNAROUND_LINE}
 
 Players (one player per plan):
-- Free: ${FREE_LINE} Unlimited SwingVision imports and ${free.ask} Ask questions a month; no video hours included.
+- Free: ${FREE_LINE} First match free (up to ${FREE_FIRST_MATCH_HOURS} hours of video), unlimited SwingVision imports and ${free.ask} Ask questions a month.
 ${players}
 
 College programs:

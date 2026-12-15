@@ -9,26 +9,35 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { Check, ChevronDown, GraduationCap, UserRound } from "lucide-react";
+import { Check, ChevronDown, GraduationCap, UserRound, Video } from "lucide-react";
 import { ProofHead } from "@/components/perspective/band-parts";
 import { BookCallButton } from "@/components/perspective/walkthrough-band";
+import { VerifiedCheck } from "@/components/perspective/verified";
 import { trackEvent } from "@/lib/analytics";
 import {
   COLLEGE_PLANS,
   EXTRA_HOUR_PRICE,
+  ENTRY_PLAYER_PLAN,
   EXTRA_HOURS_VALID_MONTHS,
   EXTRA_MATCH_PRICE,
   FASTER_TURNAROUND_LINE,
+  FREE_FIRST_MATCH_HOURS,
+  FREE_LINE,
   FULL_YEAR_SEASON,
   HOURS_PER_MATCH,
+  PLAYER_EXTRA_HOUR_PRICE,
+  PLAYER_EXTRA_MATCH_PRICE,
+  PLAYER_MONTHLY_HOURS_CAP,
   PLAYER_PLANS,
-  SECOND_TEAM_DISCOUNT_PERCENT,
+  PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   SPRING_SEASON,
   VERIFIED,
-  playerHeadline,
+  FOUNDING_PRICE_LINE,
+  VERIFIED_HOUR_PRICE,
+  VERIFIED_MATCH_PRICE,
   signUpHref,
   usd,
-  yearlyPerMonth,
+  monthsFreeLabel,
 } from "@/lib/plans";
 
 /* The plans on /pricing and the one switch the rest of the page follows:
@@ -68,6 +77,8 @@ type Section = { title?: string; rows: readonly Row[] };
 type Plan = {
   id: string;
   name: string;
+  // The Verified mark beside the name, for a plan where every match is checked.
+  badge?: boolean;
   headline: string;
   line: string;
   detail?: string;
@@ -122,7 +133,7 @@ function collegeTable(): Table {
     plans: P.map((p, i) => ({
       id: p.id,
       name: p.name,
-      headline: `About ${p.spring.matches} verified matches in spring`,
+      headline: `About ${p.spring.matches} matches in spring`,
       line: p.covers,
       detail: `${p.covers}. ${p.spring.hours} hours of video in spring.`,
       price: { fig: usd(p.spring.price), per: "spring" },
@@ -181,26 +192,35 @@ function collegeTable(): Table {
   };
 }
 
+/* Players: Free, Player and Player Verified. The AI plans
+   verify a match for VERIFIED_HOUR_PRICE on top of the match's plan hours,
+   counted by the video's actual length; on Player Verified every match is
+   checked. What every plan shares is said in rows, not a checklist. */
 function playerTable(): Table {
   const P = PLAYER_PLANS;
   const featured = P.findIndex((p) => p.id === "player");
   const free = (p: (typeof P)[number]) => p.id === "free";
+  const ctaLabel: Record<(typeof P)[number]["id"], string> = {
+    free: "Sign up free",
+    player: "Choose Player",
+    "player-verified": "Choose Verified",
+  };
   return {
     featured,
     ctaNote: "Monthly or yearly at sign-up",
-    included: [
-      "Unlimited SwingVision imports",
-      "Stats, court charts and film",
-      "Fix any point yourself",
-      "Share a match by link",
-    ],
+    included: [],
     plans: P.map((p, i) => ({
       id: p.id,
       name: p.name,
-      headline: playerHeadline(p),
+      badge: p.verified,
+      headline: free(p)
+        ? "Your first match"
+        : `About ${p.matches} matches a month`,
       line: free(p)
-        ? "No video hours. Add hours any time."
-        : `${p.hours} hours of match video`,
+        ? FREE_LINE.replace(/\.$/, "")
+        : p.verified
+          ? "Every point checked by a person"
+          : "Every point charted by AI",
       price: free(p)
         ? { fig: "$0", per: "free" }
         : { fig: usd(p.monthly), per: "a month" },
@@ -214,7 +234,7 @@ function playerTable(): Table {
             trackEvent("plan_cta_clicked", { plan: p.id, period: "individual" })
           }
         >
-          {free(p) ? "Sign up free" : `Choose ${p.name} plan`}
+          {ctaLabel[p.id]}
         </a>
       ),
     })),
@@ -230,14 +250,13 @@ function playerTable(): Table {
           },
           {
             label: "Billed yearly",
-            hint: "Paid once a year",
+            hint: monthsFreeLabel(ENTRY_PLAYER_PLAN),
             cells: P.map((p) =>
               free(p)
                 ? muted("Free", p.id)
                 : figure(
                     `${usd(p.yearly)} a year`,
-                    `${usd(yearlyPerMonth(p))} a month`,
-                    "1 month free",
+                    `Save ${usd(p.monthly * 12 - p.yearly)}`,
                   ),
             ),
           },
@@ -247,20 +266,34 @@ function playerTable(): Table {
         title: "What’s different",
         rows: [
           {
-            label: VERIFIED,
-            cells: P.map((p) => (p.verified ? "Every match" : null)),
+            label: "Match video",
+            cells: P.map((p) =>
+              free(p)
+                ? `First match, up to ${FREE_FIRST_MATCH_HOURS} hours`
+                : p.verified
+                  ? `${p.hours} verified hours a month`
+                  : `${p.hours} hours a month`,
+            ),
           },
           {
             label: "Ask questions",
             hint: "In Advantage or your AI app",
             cells: P.map((p) =>
-              p.ask === null ? "Unlimited" : `${p.ask} a month`,
+              p.ask === null ? "Unlimited" : `${p.ask} questions a month`,
             ),
           },
         ],
       },
     ],
   };
+}
+
+function PlanBadge() {
+  return (
+    <span className="pr-badge" role="img" aria-label={VERIFIED}>
+      <VerifiedCheck size={18} />
+    </span>
+  );
 }
 
 // The shared features as a checklist, in the table and in the phone list.
@@ -280,6 +313,64 @@ function Checks({
         </li>
       ))}
     </ul>
+  );
+}
+
+/* Players only, under the table: what a player can add, in one bordered
+   band of two cells. Each says what it is in a line and prices it by the hour
+   with what a typical match comes to, so the two compare at a glance. */
+const ADD_ONS: readonly {
+  icon: ReactNode;
+  t: string;
+  p: string;
+  hour: number;
+  match: number;
+  // Paid on top of the plan's hours, so the price wears a plus.
+  plus?: boolean;
+}[] = [
+  {
+    icon: <VerifiedCheck size={24} />,
+    t: "Verify a match",
+    p: "A person checks every point.",
+    hour: VERIFIED_HOUR_PRICE,
+    match: VERIFIED_MATCH_PRICE,
+    plus: true,
+  },
+  {
+    icon: <Video size={24} strokeWidth={1.6} />,
+    t: "Extra AI hours",
+    p: "When your monthly hours run out.",
+    hour: PLAYER_EXTRA_HOUR_PRICE,
+    match: PLAYER_EXTRA_MATCH_PRICE,
+  },
+];
+
+function AddOns() {
+  return (
+    <>
+      <div className="pr-addons">
+        {ADD_ONS.map((x) => (
+          <div className="pr-addon" key={x.t}>
+            <span className="pr-addon-icon" aria-hidden="true">
+              {x.icon}
+            </span>
+            <div className="pr-addon-text">
+              <h3>{x.t}</h3>
+              <p>{x.p}</p>
+            </div>
+            <p className="pr-addon-price">
+              <span className="pr-fig">
+                {x.plus ? "+" : ""}
+                {usd(x.hour)}
+              </span>
+              <span className="pr-sub">
+                an hour, about {usd(x.match)} a match
+              </span>
+            </p>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -308,7 +399,10 @@ function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
               <td className="pr-corner" />
               {table.plans.map((p, i) => (
                 <th scope="col" className={tint(i)} key={p.id}>
-                  <span className="pr-name">{p.name}</span>
+                  <span className="pr-name">
+                    {p.name}
+                    {p.badge ? <PlanBadge /> : null}
+                  </span>
                   <span className="pr-headline">{p.headline}</span>
                   <span className="pr-line">{p.line}</span>
                 </th>
@@ -340,16 +434,20 @@ function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
                 ))}
               </Fragment>
             ))}
-            <tr className="pr-sec">
-              <th scope="rowgroup" colSpan={cols + 1}>
-                On every plan
-              </th>
-            </tr>
-            <tr className="pr-every">
-              <td colSpan={cols + 1}>
-                <Checks items={table.included} className="pr-checks" />
-              </td>
-            </tr>
+            {table.included.length ? (
+              <>
+                <tr className="pr-sec">
+                  <th scope="rowgroup" colSpan={cols + 1}>
+                    On every plan
+                  </th>
+                </tr>
+                <tr className="pr-every">
+                  <td colSpan={cols + 1}>
+                    <Checks items={table.included} className="pr-checks" />
+                  </td>
+                </tr>
+              </>
+            ) : null}
             <tr className="pr-ctas">
               <td className="pr-cta-note">{table.ctaNote}</td>
               {table.plans.map((p, i) => (
@@ -387,7 +485,10 @@ function PlanList({ table }: { table: Table }) {
               onClick={() => setOpen(isOpen ? null : i)}
             >
               <span className="pr-item-name">
-                <span className="pr-name">{p.name}</span>
+                <span className="pr-name">
+                  {p.name}
+                  {p.badge ? <PlanBadge /> : null}
+                </span>
                 <span className="pr-line">{p.headline}</span>
               </span>
               <span className="pr-item-price">
@@ -429,8 +530,12 @@ function PlanList({ table }: { table: Table }) {
                   </dl>
                 </Fragment>
               ))}
-              <p className="pr-item-sec">On every plan</p>
-              <Checks items={table.included} className="pr-item-checks" />
+              {table.included.length ? (
+                <>
+                  <p className="pr-item-sec">On every plan</p>
+                  <Checks items={table.included} className="pr-item-checks" />
+                </>
+              ) : null}
               <div className="pr-item-cta">
                 {p.cta}
                 <span className="pr-cta-note">{table.ctaNote}</span>
@@ -499,11 +604,11 @@ export function PricingBody({
         <div className="wrap">
           <ProofHead
             eyebrow="The plans"
-            title={college ? "Priced by the season." : "Priced by the month."}
-            tail="Charged in hours of video."
+            title={college ? "Priced by the season." : "One player, one plan."}
+            tail={college ? "Every match verified." : "Charged in hours of video."}
             aside={
               college
-                ? `Spring runs ${SPRING_SEASON}, a full year ${FULL_YEAR_SEASON}. Clubs and high schools choose these plans too.`
+                ? `Spring runs ${SPRING_SEASON}, a full year ${FULL_YEAR_SEASON}. Clubs, academies and high schools use these plans too.`
                 : "Each plan is for one player, signed up by the player or by the coach who works with them. Choose monthly or yearly when you sign up."
             }
           />
@@ -540,35 +645,44 @@ export function PricingBody({
           </div>
 
           <PlanTable key={tab} table={TABLES[tab]} tabId={`pr-tab-${tab}`} />
+          {college ? null : <AddOns />}
 
+          {/* The small print, in the same order on both tabs: how hours
+              work, then extras, then price or contact. */}
           <p className="pr-terms">
-            <span>
-              Extra hours are {usd(EXTRA_HOUR_PRICE)} an hour (about{" "}
-              {usd(EXTRA_MATCH_PRICE)} per extra match)
-              {college ? "." : ", on any plan."}
-            </span>
             <span>
               A singles match is about {HOURS_PER_MATCH} hours of video. Longer
               matches use more.
             </span>
             {college ? (
               <>
-                <span>Hours last until the end of your season.</span>
-                {/* <span>A second team at the same school is {SECOND_TEAM_DISCOUNT_PERCENT}% off.</span> */}
+                <span>
+                  Hours last until the end of your season. Extra verified hours
+                  are {usd(EXTRA_HOUR_PRICE)} an hour, about{" "}
+                  {usd(EXTRA_MATCH_PRICE)} a match.
+                </span>
+                <span>
+                  Coaching men’s and women’s teams? Ask about{" "}
+                  <a href="/contact#write">multi-team pricing</a>.
+                </span>
                 <span>{FASTER_TURNAROUND_LINE}</span>
                 <span>
                   Rather write? <a href="/contact#write">Send us a message</a>{" "}
-                  and we reply with a quote.
+                  and we’ll reply with a quote.
                 </span>
               </>
             ) : (
               <>
                 <span>
-                  Monthly hours don’t carry over. Extra hours last{" "}
+                  Up to {PLAYER_MONTHLY_HOURS_CAP} hours of video a month in
+                  all. Monthly hours don’t carry over; extra hours last{" "}
                   {EXTRA_HOURS_VALID_MONTHS} months.
                 </span>
-                <span>One player per plan.</span>
-                <span>Share any match with your coach by link.</span>
+                <span>
+                  Verify a match on Player. On Player Verified, extra hours are
+                  verified, at {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
+                </span>
+                <span>{FOUNDING_PRICE_LINE}</span>
               </>
             )}
           </p>

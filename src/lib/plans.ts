@@ -16,10 +16,31 @@ import { links } from "./links";
 
 export const HOURS_PER_MATCH = 1.8;
 
-// Add-ons and terms that apply across plans.
+// Extra hours for college programs, where every match is verified.
 export const EXTRA_HOUR_PRICE = 35;
 // What an extra singles match comes to at EXTRA_HOUR_PRICE, rounded.
 export const EXTRA_MATCH_PRICE = 60;
+
+// Players. Their plans are AI analysis; a reviewer checks a match only when
+// the player verifies it, priced by the hour of video.
+export const PLAYER_EXTRA_HOUR_PRICE = 5;
+// What an extra singles match comes to at PLAYER_EXTRA_HOUR_PRICE, rounded.
+export const PLAYER_EXTRA_MATCH_PRICE = 9;
+// The free plan's first match, once.
+export const FREE_FIRST_MATCH_HOURS = 2;
+// Verified by Advantage on a Player match, per hour of video,
+// counted by the video's actual length. Paid on top of the plan hours the
+// match uses.
+export const VERIFIED_HOUR_PRICE = 30;
+// What a typical singles match comes to at VERIFIED_HOUR_PRICE.
+export const VERIFIED_MATCH_PRICE = Math.round(VERIFIED_HOUR_PRICE * HOURS_PER_MATCH);
+// Player prices hold for as long as the subscription runs.
+// Player Verified's hours past its plan: the AI hour plus the check, verified.
+export const PLAYER_VERIFIED_EXTRA_HOUR_PRICE = PLAYER_EXTRA_HOUR_PRICE + VERIFIED_HOUR_PRICE;
+// The most video one player can send in a month, plan and extra hours
+// together (the analysis provider's limit per individual user).
+export const PLAYER_MONTHLY_HOURS_CAP = 20;
+export const FOUNDING_PRICE_LINE = "Founding price: locked for as long as you stay subscribed.";
 export const EXTRA_HOURS_VALID_MONTHS = 12;
 export const SECOND_TEAM_DISCOUNT_PERCENT = 20;
 export const MAX_INSTALLMENTS = 5;
@@ -47,14 +68,17 @@ export function usd(n: number): string {
 // One player per plan: the player, or a coach who works with just that
 // player. A coach with several players needs one plan for each.
 export type PlayerPlan = {
-  id: "free" | "player" | "player-pro";
+  id: "free" | "player" | "player-verified";
   name: string;
   monthly: number;
   yearly: number;
   // Hours of match video a month, and about how many matches they cover.
-  // The free plan has none: it imports matches, and can buy extra hours.
+  // The free plan has none: its first match is free (FREE_FIRST_MATCH_HOURS),
+  // then it imports matches and can buy extra hours.
   hours: number | null;
   matches: number | null;
+  // A reviewer checks every match on the plan (Player Verified). On the
+  // other plans a player pays VERIFIED_HOUR_PRICE to verify a match.
   verified: boolean;
   // Ask questions a month; null is unlimited (fair use applies, unstated).
   ask: number | null;
@@ -62,16 +86,28 @@ export type PlayerPlan = {
 
 export const PLAYER_PLANS: readonly PlayerPlan[] = [
   { id: "free", name: "Free", monthly: 0, yearly: 0, hours: null, matches: null, verified: false, ask: 20 },
-  { id: "player", name: "Player", monthly: 150, yearly: 1650, hours: 5, matches: 3, verified: true, ask: null },
-  { id: "player-pro", name: "Player Pro", monthly: 300, yearly: 3300, hours: 10, matches: 6, verified: true, ask: null },
+  { id: "player", name: "Player", monthly: 49, yearly: 490, hours: 10, matches: 5, verified: false, ask: null },
+  { id: "player-verified", name: "Player Verified", monthly: 299, yearly: 2990, hours: 10, matches: 5, verified: true, ask: null },
 ];
 
 // The cheapest paid plan, which "from $X a month" lines quote.
 export const ENTRY_PLAYER_PLAN = PLAYER_PLANS.find((p) => p.id === "player")!;
 
-/** "About 3 verified matches a month", the line under a paid plan's name. */
+/** "About 5 matches a month", the line under a paid plan's name. */
 export function playerHeadline(p: PlayerPlan): string {
-  return p.matches ? `About ${p.matches} verified matches a month` : FREE_LINE.replace(/\.$/, "");
+  if (!p.matches) return FREE_LINE.replace(/\.$/, "");
+  return `About ${p.matches} ${p.verified ? "verified " : ""}matches a month`;
+}
+
+/** Months free when paying yearly: twelve monthly payments less the year. */
+export function yearlyMonthsFree(p: PlayerPlan): number {
+  return Math.round(12 - p.yearly / p.monthly);
+}
+
+/** "1 month free", "2 months free". */
+export function monthsFreeLabel(p: PlayerPlan): string {
+  const n = yearlyMonthsFree(p);
+  return `${n} ${n === 1 ? "month" : "months"} free`;
 }
 
 /** The yearly price spread over twelve months. */
@@ -113,8 +149,8 @@ export const COLLEGE_PLANS: readonly CollegePlan[] = [
     id: "starter",
     name: "Starter",
     covers: "Your top courts, every dual",
-    spring: { price: 3000, hours: 80, matches: 45 },
-    fullYear: { price: 4800, hours: 130, matches: 70 },
+    spring: { price: 3000, hours: 90, matches: 50 },
+    fullYear: { price: 4800, hours: 145, matches: 80 },
     askPool: 500,
     rosterCap: 25,
   },

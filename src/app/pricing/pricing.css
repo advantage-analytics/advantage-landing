@@ -21,14 +21,15 @@
   font: var(--fw-regular) 14px/1.5 var(--font-sans); color: var(--ink); }
 .pr-table th, .pr-table td { padding: 15px 24px; text-align: left; vertical-align: baseline; border-top: 1px solid var(--hairline); }
 .pr-table td { font-variant-numeric: tabular-nums; }
-.pr-table tbody th[scope="row"] { width: 28%; font-weight: var(--fw-regular); color: var(--ink-secondary); }
+.pr-table tbody th[scope="row"] { width: 22%; font-weight: var(--fw-regular); color: var(--ink-secondary); }
 /* The row labels stay in view while the plans scroll under them. */
 .pr-table :is(thead td, tbody th[scope="row"], .pr-ctas td:first-child) { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 /* The featured plan: a faint blue column with a blue rule across its head. */
 .pr-table .is-featured { background: rgba(59, 130, 246, .045); }
 .pr-table thead th.is-featured { box-shadow: inset 0 2px 0 var(--signal-blue); }
 
-.pr-table thead td.pr-corner { width: 28%; }
+/* One label column for both tables, so switching tabs moves nothing. */
+.pr-table thead td.pr-corner { width: 22%; }
 .pr-table thead :is(th, td) { padding-top: 30px; padding-bottom: 22px; border-top: 0; }
 .pr-name { display: block; font: var(--fw-regular) 20px/1.25 var(--font-sans); letter-spacing: -0.4px; color: var(--ink); }
 /* Under the name: the verified-matches headline in ink, then the hours (or
@@ -62,6 +63,24 @@
   font: var(--fw-regular) 13px/1.6 var(--font-sans); color: var(--ink-muted); }
 .pr-terms a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-label); }
 
+/* Players only: what a player can add, one band of two cells under the
+   table. White, like the table, on the section's grey. */
+.pr-addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; border: 1px solid var(--color-ink-200);
+  border-radius: 14px; overflow: hidden; background: var(--surface); }
+.pr-addon { min-width: 0; display: flex; align-items: center; gap: 18px; padding: 28px 32px; }
+.pr-addon + .pr-addon { border-left: 1px solid var(--color-ink-200); }
+.pr-addon-icon { display: flex; flex: none; color: var(--signal-blue); }
+.pr-addon-text { flex: 1 1 auto; min-width: 0; }
+.pr-addon-text h3 { font: var(--fw-medium) 17px/1.3 var(--font-sans); letter-spacing: -0.2px; color: var(--ink); }
+.pr-addon-text p { margin-top: 4px; font: var(--fw-regular) 14px/1.5 var(--font-sans); color: var(--ink-secondary); }
+.pr-addon-price { flex: none; text-align: right; }
+.pr-addon-price .pr-sub { margin-top: 6px; }
+
+/* The Verified mark beside a plan's name, and a check in a cell. */
+.pr-name:has(.pr-badge) { display: flex; align-items: center; gap: 6px; }
+.pr-badge { display: inline-flex; flex: none; color: var(--signal-blue); }
+.pr-yes { color: var(--signal-blue); vertical-align: -3px; }
+
 /* How colleges pay: four steps, numbered in the mono blue. */
 .pr-pay { --cols: 4; }
 .pr-pay .n { display: block; margin-bottom: 14px; font: var(--fw-regular) 11px var(--font-mono); letter-spacing: 1px; color: var(--signal-blue); }
@@ -74,6 +93,8 @@
 
 @media (max-width: 1023px) {
   .pr-pay, .pr-included { --cols: 2; }
+  .pr-addons { grid-template-columns: minmax(0, 1fr); }
+  .pr-addon + .pr-addon { border-left: 0; border-top: 1px solid var(--color-ink-200); }
   .pr-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* A small tablet: a narrower label column and tighter cells; the table
@@ -156,6 +177,9 @@
 .pr-item-cta .pr-cta-note { font-size: 12.5px; }
 
 @media (max-width: 640px) {
+  /* The price drops under the words so they keep the width. */
+  .pr-addon { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 16px; align-items: start; padding: 24px; }
+  .pr-addon-price { grid-column: 2; margin-top: 12px; text-align: left; }
   .pr-list { display: block; margin-top: 16px; overflow: hidden; }
   .mock-frame.pr-table-wrap { display: none; }
 
