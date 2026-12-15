@@ -18,8 +18,8 @@ import {
   PLAYER_MONTHLY_HOURS_CAP,
   PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   VERIFIED,
-  VERIFIED_HOUR_PRICE,
-  VERIFIED_MATCH_PRICE,
+  SINGLE_MATCH_HOURS,
+  SINGLE_MATCH_PRICE,
   usd,
 } from "./plans";
 
@@ -31,11 +31,11 @@ const starter = COLLEGE_PLANS[0];
 export const PLAN_FAQ = {
   cost: {
     q: "What does it cost?",
-    a: `${FREE_LINE} Your first match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video. Plans for players start at ${usd(player.monthly)} a month. College plans start at ${usd(starter.spring.price)} for the spring season.`,
+    a: `${FREE_LINE} Your first match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video. Plans for players start at ${usd(player.monthly)} a month, and one verified match without a plan is ${usd(SINGLE_MATCH_PRICE)}. College plans start at ${usd(starter.spring.price)} for the spring season.`,
   },
   verified: {
     q: `What does ${VERIFIED} mean?`,
-    a: `Advantage Intelligence reads your match video first. A reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark. Every college match is verified. On Player, add it to any match for ${usd(VERIFIED_HOUR_PRICE)} an hour of video on top of your plan hours, about ${usd(VERIFIED_MATCH_PRICE)} for a typical match. Player Verified checks every match.`,
+    a: `Advantage Intelligence reads your match video first. A reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark. Every college match is verified. Player Verified checks every match. On Player, or with no plan at all, one match can be verified for ${usd(SINGLE_MATCH_PRICE)}, up to ${SINGLE_MATCH_HOURS} hours of video, then ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.`,
   },
   hours: {
     q: "How far do my hours go?",
@@ -51,7 +51,7 @@ export const PLAN_FAQ = {
   },
   moreHours: {
     q: "What about unused and extra hours?",
-    a: `For players, extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, about ${usd(PLAYER_EXTRA_MATCH_PRICE)} per extra match, on Player. On Player Verified they are verified, at ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour. For college programs they are ${usd(EXTRA_HOUR_PRICE)} an hour, about ${usd(EXTRA_MATCH_PRICE)} per extra match, verified. A player can use up to ${PLAYER_MONTHLY_HOURS_CAP} hours of video a month in all, extra hours included. They last ${EXTRA_HOURS_VALID_MONTHS} months. We use your plan’s hours first, then the extra hours that expire soonest. Plan hours don’t carry over. A player’s extra hours aren’t verified; add Verified to any match on a paid plan. We email you at 80% of your hours and when they run out.`,
+    a: `For players, extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, about ${usd(PLAYER_EXTRA_MATCH_PRICE)} a match, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour verified on Player Verified. For college programs they’re ${usd(EXTRA_HOUR_PRICE)} an hour, about ${usd(EXTRA_MATCH_PRICE)} a match, verified. A player can use up to ${PLAYER_MONTHLY_HOURS_CAP} hours of video a month in all. Extra hours last ${EXTRA_HOURS_VALID_MONTHS} months; we use your plan’s hours first, then the extra hours that expire soonest. Plan hours don’t carry over. We email you at 80% of your hours and when they run out.`,
   },
   speeds: {
     q: "Can I get a match back faster?",

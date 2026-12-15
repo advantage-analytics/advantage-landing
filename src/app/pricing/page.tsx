@@ -52,7 +52,7 @@ const INCLUDED: readonly { icon: ReactNode; t: string; p: string }[] = [
   {
     icon: <VerifiedCheck size={22} />,
     t: VERIFIED,
-    p: "A reviewer checks every point: who won it and how it ended. On every college and Player Verified match, or any match you verify.",
+    p: "A person checks every point: who won it and how it ended. On every college and Player Verified match, or any match you have verified.",
   },
   { icon: <Film size={20} strokeWidth={1.5} />, t: "Stats linked to film", p: "Every stat opens the clip it came from." },
   {

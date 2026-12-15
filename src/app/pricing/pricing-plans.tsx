@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { Check, ChevronDown, GraduationCap, UserRound, Video } from "lucide-react";
+import { Check, ChevronDown, GraduationCap, UserRound } from "lucide-react";
 import { ProofHead } from "@/components/perspective/band-parts";
 import { BookCallButton } from "@/components/perspective/walkthrough-band";
 import { VerifiedCheck } from "@/components/perspective/verified";
@@ -26,15 +26,15 @@ import {
   FULL_YEAR_SEASON,
   HOURS_PER_MATCH,
   PLAYER_EXTRA_HOUR_PRICE,
-  PLAYER_EXTRA_MATCH_PRICE,
   PLAYER_MONTHLY_HOURS_CAP,
   PLAYER_PLANS,
   PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   SPRING_SEASON,
   VERIFIED,
   FOUNDING_PRICE_LINE,
-  VERIFIED_HOUR_PRICE,
-  VERIFIED_MATCH_PRICE,
+  SINGLE_MATCH_HOURS,
+  SINGLE_MATCH_PRICE,
+  singleMatchHref,
   signUpHref,
   usd,
   monthsFreeLabel,
@@ -192,13 +192,13 @@ function collegeTable(): Table {
   };
 }
 
-/* Players: Free, Player and Player Verified. The AI plans
-   verify a match for VERIFIED_HOUR_PRICE on top of the match's plan hours,
-   counted by the video's actual length; on Player Verified every match is
-   checked. What every plan shares is said in rows, not a checklist. */
+/* Players: Free, Player and Player Verified, which leads. Player is AI
+   analysis; on Player Verified a person checks every match. One match can be
+   verified for SINGLE_MATCH_PRICE, on Player or with no plan (the strip under
+   the table). What every plan shares is said in rows, not a checklist. */
 function playerTable(): Table {
   const P = PLAYER_PLANS;
-  const featured = P.findIndex((p) => p.id === "player");
+  const featured = P.findIndex((p) => p.id === "player-verified");
   const free = (p: (typeof P)[number]) => p.id === "free";
   const ctaLabel: Record<(typeof P)[number]["id"], string> = {
     free: "Sign up free",
@@ -207,7 +207,7 @@ function playerTable(): Table {
   };
   return {
     featured,
-    ctaNote: "Monthly or yearly at sign-up",
+    ctaNote: "Pick your billing at sign-up",
     included: [],
     plans: P.map((p, i) => ({
       id: p.id,
@@ -250,14 +250,16 @@ function playerTable(): Table {
           },
           {
             label: "Billed yearly",
-            hint: monthsFreeLabel(ENTRY_PLAYER_PLAN),
+            hint: `${monthsFreeLabel(ENTRY_PLAYER_PLAN)} on Player`,
             cells: P.map((p) =>
               free(p)
                 ? muted("Free", p.id)
-                : figure(
-                    `${usd(p.yearly)} a year`,
-                    `Save ${usd(p.monthly * 12 - p.yearly)}`,
-                  ),
+                : p.yearly === null
+                  ? muted("Monthly only", p.id)
+                  : figure(
+                      `${usd(p.yearly)} a year`,
+                      `Save ${usd(p.monthly * 12 - p.yearly)}`,
+                    ),
             ),
           },
         ],
@@ -273,6 +275,26 @@ function playerTable(): Table {
                 : p.verified
                   ? `${p.hours} verified hours a month`
                   : `${p.hours} hours a month`,
+            ),
+          },
+          {
+            label: "Per match",
+            cells: P.map((p) =>
+              free(p)
+                ? "Free, once"
+                : p.verified
+                  ? figure(
+                      `About ${usd(Math.round(p.monthly / (p.matches ?? 1)))}`,
+                      `${usd(SINGLE_MATCH_PRICE)} without a plan`,
+                    )
+                  : `About ${usd(Math.round(p.monthly / (p.matches ?? 1)))}`,
+            ),
+          },
+          {
+            label: "Checked by a person",
+            // Free has no plan, so the one-off verified match is open to it too.
+            cells: P.map((p) =>
+              p.verified ? "Every match" : `${usd(SINGLE_MATCH_PRICE)} a match`,
             ),
           },
           {
@@ -316,61 +338,41 @@ function Checks({
   );
 }
 
-/* Players only, under the table: what a player can add, in one bordered
-   band of two cells. Each says what it is in a line and prices it by the hour
-   with what a typical match comes to, so the two compare at a glance. */
-const ADD_ONS: readonly {
-  icon: ReactNode;
-  t: string;
-  p: string;
-  hour: number;
-  match: number;
-  // Paid on top of the plan's hours, so the price wears a plus.
-  plus?: boolean;
-}[] = [
-  {
-    icon: <VerifiedCheck size={24} />,
-    t: "Verify a match",
-    p: "A person checks every point.",
-    hour: VERIFIED_HOUR_PRICE,
-    match: VERIFIED_MATCH_PRICE,
-    plus: true,
-  },
-  {
-    icon: <Video size={24} strokeWidth={1.6} />,
-    t: "Extra AI hours",
-    p: "When your monthly hours run out.",
-    hour: PLAYER_EXTRA_HOUR_PRICE,
-    match: PLAYER_EXTRA_MATCH_PRICE,
-  },
-];
-
-function AddOns() {
+/* Players only, under the table: one verified match with no plan, for the
+   parent or private coach who won't subscribe. Its own strip and button, so
+   it reads as a way in rather than an add-on to a plan. */
+function OneMatch() {
   return (
-    <>
-      <div className="pr-addons">
-        {ADD_ONS.map((x) => (
-          <div className="pr-addon" key={x.t}>
-            <span className="pr-addon-icon" aria-hidden="true">
-              {x.icon}
-            </span>
-            <div className="pr-addon-text">
-              <h3>{x.t}</h3>
-              <p>{x.p}</p>
-            </div>
-            <p className="pr-addon-price">
-              <span className="pr-fig">
-                {x.plus ? "+" : ""}
-                {usd(x.hour)}
-              </span>
-              <span className="pr-sub">
-                an hour, about {usd(x.match)} a match
-              </span>
-            </p>
-          </div>
-        ))}
+    <div className="pr-onematch">
+      <span className="pr-onematch-icon" aria-hidden="true">
+        <VerifiedCheck size={28} />
+      </span>
+      <div className="pr-onematch-text">
+        <h3>Not ready for a plan? Get one match verified.</h3>
+        <p>
+          A person checks every point. Up to {SINGLE_MATCH_HOURS} hours of
+          video, then {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
+        </p>
       </div>
-    </>
+      <p className="pr-onematch-price">
+        <span className="pr-fig">{usd(SINGLE_MATCH_PRICE)}</span>
+        <span className="pr-per">a match</span>
+      </p>
+      <a
+        className="btn btn-lg btn-outline"
+        href={singleMatchHref()}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() =>
+          trackEvent("plan_cta_clicked", {
+            plan: "single-match",
+            period: "individual",
+          })
+        }
+      >
+        Upload one match
+      </a>
+    </div>
   );
 }
 
@@ -605,11 +607,11 @@ export function PricingBody({
           <ProofHead
             eyebrow="The plans"
             title={college ? "Priced by the season." : "One player, one plan."}
-            tail={college ? "Every match verified." : "Charged in hours of video."}
+            tail={college ? "Every match verified." : "Priced by the match."}
             aside={
               college
                 ? `Spring runs ${SPRING_SEASON}, a full year ${FULL_YEAR_SEASON}. Clubs, academies and high schools use these plans too.`
-                : "Each plan is for one player, signed up by the player or by the coach who works with them. Choose monthly or yearly when you sign up."
+                : "Each plan is for one player, signed up by the player or by the coach who works with them."
             }
           />
 
@@ -645,7 +647,7 @@ export function PricingBody({
           </div>
 
           <PlanTable key={tab} table={TABLES[tab]} tabId={`pr-tab-${tab}`} />
-          {college ? null : <AddOns />}
+          {college ? null : <OneMatch />}
 
           {/* The small print, in the same order on both tabs: how hours
               work, then extras, then price or contact. */}
@@ -675,12 +677,17 @@ export function PricingBody({
               <>
                 <span>
                   Up to {PLAYER_MONTHLY_HOURS_CAP} hours of video a month in
-                  all. Monthly hours don’t carry over; extra hours last{" "}
+                  all. Extra hours: {usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, or{" "}
+                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} verified.
+                </span>
+                <span>
+                  Monthly hours don’t carry over; extra hours last{" "}
                   {EXTRA_HOURS_VALID_MONTHS} months.
                 </span>
                 <span>
-                  Verify a match on Player. On Player Verified, extra hours are
-                  verified, at {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
+                  One verified match without a plan: {usd(SINGLE_MATCH_PRICE)}{" "}
+                  for up to {SINGLE_MATCH_HOURS} hours of video, then{" "}
+                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
                 </span>
                 <span>{FOUNDING_PRICE_LINE}</span>
               </>

@@ -63,18 +63,15 @@
   font: var(--fw-regular) 13px/1.6 var(--font-sans); color: var(--ink-muted); }
 .pr-terms a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-label); }
 
-/* Players only: what a player can add, one band of two cells under the
-   table. White, like the table, on the section's grey. */
-.pr-addons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 56px; border: 1px solid var(--color-ink-200);
-  border-radius: 14px; overflow: hidden; background: var(--surface); }
-.pr-addon { min-width: 0; display: flex; align-items: center; gap: 18px; padding: 28px 32px; }
-.pr-addon + .pr-addon { border-left: 1px solid var(--color-ink-200); }
-.pr-addon-icon { display: flex; flex: none; color: var(--signal-blue); }
-.pr-addon-text { flex: 1 1 auto; min-width: 0; }
-.pr-addon-text h3 { font: var(--fw-medium) 17px/1.3 var(--font-sans); letter-spacing: -0.2px; color: var(--ink); }
-.pr-addon-text p { margin-top: 4px; font: var(--fw-regular) 14px/1.5 var(--font-sans); color: var(--ink-secondary); }
-.pr-addon-price { flex: none; text-align: right; }
-.pr-addon-price .pr-sub { margin-top: 6px; }
+/* Players only: one verified match with no plan, a white strip under the
+   table with its own button. */
+.pr-onematch { display: flex; align-items: center; gap: 24px; margin-top: 16px; padding: 26px 32px;
+  border: 1px solid var(--color-ink-200); border-radius: 14px; background: var(--surface); }
+.pr-onematch-icon { display: flex; flex: none; color: var(--signal-blue); }
+.pr-onematch-text { flex: 1 1 auto; min-width: 0; }
+.pr-onematch-text h3 { font: var(--fw-medium) 17px/1.3 var(--font-sans); letter-spacing: -0.2px; color: var(--ink); }
+.pr-onematch-text p { margin-top: 4px; font: var(--fw-regular) 14px/1.5 var(--font-sans); color: var(--ink-secondary); }
+.pr-onematch-price { flex: none; white-space: nowrap; }
 
 /* The Verified mark beside a plan's name, and a check in a cell. */
 .pr-name:has(.pr-badge) { display: flex; align-items: center; gap: 6px; }
@@ -93,8 +90,8 @@
 
 @media (max-width: 1023px) {
   .pr-pay, .pr-included { --cols: 2; }
-  .pr-addons { grid-template-columns: minmax(0, 1fr); }
-  .pr-addon + .pr-addon { border-left: 0; border-top: 1px solid var(--color-ink-200); }
+  .pr-onematch { flex-wrap: wrap; }
+  .pr-onematch-text { flex-basis: calc(100% - 52px); }
   .pr-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* A small tablet: a narrower label column and tighter cells; the table
@@ -177,9 +174,10 @@
 .pr-item-cta .pr-cta-note { font-size: 12.5px; }
 
 @media (max-width: 640px) {
-  /* The price drops under the words so they keep the width. */
-  .pr-addon { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 16px; align-items: start; padding: 24px; }
-  .pr-addon-price { grid-column: 2; margin-top: 12px; text-align: left; }
+  /* The strip stacks: words, then price, then a full-width button. */
+  .pr-onematch { flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; }
+  .pr-onematch .btn { width: 100%; }
+  .pr-onematch-icon { display: none; }
   .pr-list { display: block; margin-top: 16px; overflow: hidden; }
   .mock-frame.pr-table-wrap { display: none; }
 

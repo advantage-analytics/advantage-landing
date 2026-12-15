@@ -21,21 +21,27 @@ export const EXTRA_HOUR_PRICE = 35;
 // What an extra singles match comes to at EXTRA_HOUR_PRICE, rounded.
 export const EXTRA_MATCH_PRICE = 60;
 
-// Players. Their plans are AI analysis; a reviewer checks a match only when
-// the player verifies it, priced by the hour of video.
+// Players. Player is AI analysis; on Player Verified a reviewer checks every
+// match. Anyone, with a plan or without, can have one match verified for
+// SINGLE_MATCH_PRICE.
+//
+// Rule: a verified hour never costs a player less than $30, the best college
+// rate (Elite). So Player Verified has no yearly discount.
 export const PLAYER_EXTRA_HOUR_PRICE = 5;
 // What an extra singles match comes to at PLAYER_EXTRA_HOUR_PRICE, rounded.
 export const PLAYER_EXTRA_MATCH_PRICE = 9;
 // The free plan's first match, once.
 export const FREE_FIRST_MATCH_HOURS = 2;
-// Verified by Advantage on a Player match, per hour of video,
-// counted by the video's actual length. Paid on top of the plan hours the
-// match uses.
+// The reviewer's check, per hour of video. Not sold on its own: it prices
+// verified extra hours (PLAYER_VERIFIED_EXTRA_HOUR_PRICE).
 export const VERIFIED_HOUR_PRICE = 30;
-// What a typical singles match comes to at VERIFIED_HOUR_PRICE.
-export const VERIFIED_MATCH_PRICE = Math.round(VERIFIED_HOUR_PRICE * HOURS_PER_MATCH);
+// One verified match, with or without a plan: this covers up to
+// SINGLE_MATCH_HOURS of video, then PLAYER_VERIFIED_EXTRA_HOUR_PRICE an hour,
+// counted by the video's actual length.
+export const SINGLE_MATCH_PRICE = 69;
+export const SINGLE_MATCH_HOURS = 2;
 // Player prices hold for as long as the subscription runs.
-// Player Verified's hours past its plan: the AI hour plus the check, verified.
+// A verified hour past a plan or past a single match: the AI hour plus the check.
 export const PLAYER_VERIFIED_EXTRA_HOUR_PRICE = PLAYER_EXTRA_HOUR_PRICE + VERIFIED_HOUR_PRICE;
 // The most video one player can send in a month, plan and extra hours
 // together (the analysis provider's limit per individual user).
@@ -71,7 +77,8 @@ export type PlayerPlan = {
   id: "free" | "player" | "player-verified";
   name: string;
   monthly: number;
-  yearly: number;
+  // null: monthly only (Player Verified, see the rule above).
+  yearly: number | null;
   // Hours of match video a month, and about how many matches they cover.
   // The free plan has none: its first match is free (FREE_FIRST_MATCH_HOURS),
   // then it imports matches and can buy extra hours.
@@ -87,7 +94,7 @@ export type PlayerPlan = {
 export const PLAYER_PLANS: readonly PlayerPlan[] = [
   { id: "free", name: "Free", monthly: 0, yearly: 0, hours: null, matches: null, verified: false, ask: 20 },
   { id: "player", name: "Player", monthly: 49, yearly: 490, hours: 10, matches: 5, verified: false, ask: null },
-  { id: "player-verified", name: "Player Verified", monthly: 299, yearly: 2990, hours: 10, matches: 5, verified: true, ask: null },
+  { id: "player-verified", name: "Player Verified", monthly: 299, yearly: null, hours: 10, matches: 5, verified: true, ask: null },
 ];
 
 // The cheapest paid plan, which "from $X a month" lines quote.
@@ -101,7 +108,7 @@ export function playerHeadline(p: PlayerPlan): string {
 
 /** Months free when paying yearly: twelve monthly payments less the year. */
 export function yearlyMonthsFree(p: PlayerPlan): number {
-  return Math.round(12 - p.yearly / p.monthly);
+  return p.yearly && p.monthly ? Math.round(12 - p.yearly / p.monthly) : 0;
 }
 
 /** "1 month free", "2 months free". */
@@ -111,8 +118,14 @@ export function monthsFreeLabel(p: PlayerPlan): string {
 }
 
 /** The yearly price spread over twelve months. */
-export function yearlyPerMonth(p: PlayerPlan): number {
-  return Math.round((p.yearly / 12) * 100) / 100;
+export function yearlyPerMonth(p: PlayerPlan): number | null {
+  return p.yearly === null ? null : Math.round((p.yearly / 12) * 100) / 100;
+}
+
+/** One verified match without a plan: sign-up, carrying the choice for the
+    dashboard. */
+export function singleMatchHref(): string {
+  return `${links.signUp}?${new URLSearchParams({ plan: "single-match" })}`;
 }
 
 /** Sign-up, carrying the plan for the dashboard to read. Paid plans start
