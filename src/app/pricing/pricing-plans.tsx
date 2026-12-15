@@ -339,27 +339,22 @@ function Checks({
 }
 
 /* Players only, under the table: one verified match with no plan, for the
-   parent or private coach who won't subscribe. Its own strip and button, so
-   it reads as a way in rather than an add-on to a plan. */
+   parent or private coach who won't subscribe. An "or" and one centred
+   line, so it reads as the other way in rather than another plan. */
 function OneMatch() {
   return (
     <div className="pr-onematch">
-      <span className="pr-onematch-icon" aria-hidden="true">
-        <VerifiedCheck size={28} />
-      </span>
-      <div className="pr-onematch-text">
-        <h3>Not ready for a plan? Get one match verified.</h3>
-        <p>
-          A person checks every point. Up to {SINGLE_MATCH_HOURS} hours of
-          video, then {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
-        </p>
-      </div>
-      <p className="pr-onematch-price">
-        <span className="pr-fig">{usd(SINGLE_MATCH_PRICE)}</span>
-        <span className="pr-per">a match</span>
+      <p className="pr-or">or</p>
+      <h3>
+        Not ready for a plan?{" "}
+        <span>Get one match verified for {usd(SINGLE_MATCH_PRICE)}.</span>
+      </h3>
+      <p>
+        A person checks every point. Up to {SINGLE_MATCH_HOURS} hours of video,
+        then {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
       </p>
       <a
-        className="btn btn-lg btn-outline"
+        className="pr-onematch-link"
         href={singleMatchHref()}
         target="_blank"
         rel="noopener noreferrer"
@@ -370,7 +365,7 @@ function OneMatch() {
           })
         }
       >
-        Upload one match
+        Upload one match <span aria-hidden="true">→</span>
       </a>
     </div>
   );
@@ -683,11 +678,6 @@ export function PricingBody({
                 <span>
                   Monthly hours don’t carry over; extra hours last{" "}
                   {EXTRA_HOURS_VALID_MONTHS} months.
-                </span>
-                <span>
-                  One verified match without a plan: {usd(SINGLE_MATCH_PRICE)}{" "}
-                  for up to {SINGLE_MATCH_HOURS} hours of video, then{" "}
-                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
                 </span>
                 <span>{FOUNDING_PRICE_LINE}</span>
               </>
