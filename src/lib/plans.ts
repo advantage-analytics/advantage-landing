@@ -43,9 +43,20 @@ export const SINGLE_MATCH_HOURS = 2;
 // Player prices hold for as long as the subscription runs.
 // A verified hour past a plan or past a single match: the AI hour plus the check.
 export const PLAYER_VERIFIED_EXTRA_HOUR_PRICE = PLAYER_EXTRA_HOUR_PRICE + VERIFIED_HOUR_PRICE;
-// The most video one player can send in a month, plan and extra hours
-// together (the analysis provider's limit per individual user).
-export const PLAYER_MONTHLY_HOURS_CAP = 20;
+// Codes and invites. A code (a coach's, a creator's or a friend's invite)
+// takes CODE_DISCOUNT_PERCENT off a first-time customer's plan for its first
+// CODE_DISCOUNT_MONTHS months and off their first verified match; one code
+// per player, and extra hours stay full price. The player who shared an
+// invite gets INVITE_REWARD_HOURS verified hours when the friend's first
+// subscription payment goes through, for up to INVITE_MAX_FRIENDS friends in
+// any INVITE_WINDOW_MONTHS months; those hours last
+// INVITE_HOURS_VALID_MONTHS months.
+export const CODE_DISCOUNT_PERCENT = 10;
+export const CODE_DISCOUNT_MONTHS = 12;
+export const INVITE_REWARD_HOURS = 2;
+export const INVITE_MAX_FRIENDS = 10;
+export const INVITE_WINDOW_MONTHS = 12;
+export const INVITE_HOURS_VALID_MONTHS = 12;
 export const FOUNDING_PRICE_LINE = "Founding price: locked for as long as you stay subscribed.";
 export const EXTRA_HOURS_VALID_MONTHS = 12;
 export const SECOND_TEAM_DISCOUNT_PERCENT = 20;

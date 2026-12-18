@@ -5,6 +5,8 @@
 
 import { VIDEO_MIN_RESOLUTION } from "./match-video";
 import {
+  CODE_DISCOUNT_MONTHS,
+  CODE_DISCOUNT_PERCENT,
   COLLEGE_PLANS,
   ENTRY_PLAYER_PLAN,
   EXTRA_HOUR_PRICE,
@@ -13,9 +15,12 @@ import {
   FREE_FIRST_MATCH_HOURS,
   FREE_LINE,
   HOURS_PER_MATCH,
+  INVITE_HOURS_VALID_MONTHS,
+  INVITE_MAX_FRIENDS,
+  INVITE_REWARD_HOURS,
+  INVITE_WINDOW_MONTHS,
   PLAYER_EXTRA_HOUR_PRICE,
   PLAYER_EXTRA_MATCH_PRICE,
-  PLAYER_MONTHLY_HOURS_CAP,
   PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   VERIFIED,
   SINGLE_MATCH_HOURS,
@@ -51,7 +56,11 @@ export const PLAN_FAQ = {
   },
   moreHours: {
     q: "What about unused and extra hours?",
-    a: `For players, extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, about ${usd(PLAYER_EXTRA_MATCH_PRICE)} a match, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour verified on Player Verified. For college programs they’re ${usd(EXTRA_HOUR_PRICE)} an hour, about ${usd(EXTRA_MATCH_PRICE)} a match, verified. A player can use up to ${PLAYER_MONTHLY_HOURS_CAP} hours of video a month in all. Extra hours last ${EXTRA_HOURS_VALID_MONTHS} months; we use your plan’s hours first, then the extra hours that expire soonest. Plan hours don’t carry over. We email you at 80% of your hours and when they run out.`,
+    a: `For players, extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, about ${usd(PLAYER_EXTRA_MATCH_PRICE)} a match, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour verified on Player Verified. For college programs they’re ${usd(EXTRA_HOUR_PRICE)} an hour, about ${usd(EXTRA_MATCH_PRICE)} a match, verified. Buy as many extra hours as you need. They last ${EXTRA_HOURS_VALID_MONTHS} months; we use your plan’s hours first, then the extra hours that expire soonest. Plan hours don’t carry over. We email you at 80% of your hours and when they run out.`,
+  },
+  codes: {
+    q: "Do you have codes or invites?",
+    a: `Yes. Sign up with a code from a coach or a creator, or with a friend’s invite, and you get ${CODE_DISCOUNT_PERCENT}% off your plan for its first ${CODE_DISCOUNT_MONTHS} months, monthly or yearly (on yearly, that’s the first year), Player Verified included, plus ${CODE_DISCOUNT_PERCENT}% off your first verified match. Codes are for first-time customers, one code per player, and extra hours stay full price. Share your own invite and you get ${INVITE_REWARD_HOURS} verified hours when a friend’s first subscription payment goes through, for up to ${INVITE_MAX_FRIENDS} friends in any ${INVITE_WINDOW_MONTHS} months. Those hours last ${INVITE_HOURS_VALID_MONTHS} months. Your friend gets the ${CODE_DISCOUNT_PERCENT}% discount, not hours.`,
   },
   speeds: {
     q: "Can I get a match back faster?",
@@ -97,6 +106,7 @@ export const PRICING_QA: readonly Qa[] = [
   PLAN_FAQ.video,
   PLAN_FAQ.condensed,
   PLAN_FAQ.moreHours,
+  PLAN_FAQ.codes,
   PLAN_FAQ.speeds,
   PLAN_FAQ.doubles,
   PLAN_FAQ.switching,

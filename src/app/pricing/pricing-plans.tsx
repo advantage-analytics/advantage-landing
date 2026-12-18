@@ -26,7 +26,6 @@ import {
   FULL_YEAR_SEASON,
   HOURS_PER_MATCH,
   PLAYER_EXTRA_HOUR_PRICE,
-  PLAYER_MONTHLY_HOURS_CAP,
   PLAYER_PLANS,
   PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   SPRING_SEASON,
@@ -671,9 +670,9 @@ export function PricingBody({
             ) : (
               <>
                 <span>
-                  Up to {PLAYER_MONTHLY_HOURS_CAP} hours of video a month in
-                  all. Extra hours: {usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, or{" "}
-                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} verified.
+                  Extra hours: {usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, or{" "}
+                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} verified. Buy as many
+                  as you need.
                 </span>
                 <span>
                   Monthly hours don’t carry over; extra hours last{" "}
