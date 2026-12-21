@@ -23,8 +23,9 @@ import {
   PLAYER_EXTRA_MATCH_PRICE,
   PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   VERIFIED,
-  SINGLE_MATCH_HOURS,
-  SINGLE_MATCH_PRICE,
+  VERIFIED_HOUR_PRICE,
+  VERIFIED_MATCH_PRICE,
+  VERIFIED_MIN_HOURS,
   usd,
 } from "./plans";
 
@@ -36,11 +37,11 @@ const starter = COLLEGE_PLANS[0];
 export const PLAN_FAQ = {
   cost: {
     q: "What does it cost?",
-    a: `${FREE_LINE} Your first match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video. Plans for players start at ${usd(player.monthly)} a month, and one verified match without a plan is ${usd(SINGLE_MATCH_PRICE)}. College plans start at ${usd(starter.spring.price)} for the spring season.`,
+    a: `${FREE_LINE} Your first match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video, charted by AI. Plans for players start at ${usd(player.monthly)} a month, and a match can be verified without a plan for ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour of video. College plans start at ${usd(starter.spring.price)} for the spring season.`,
   },
   verified: {
     q: `What does ${VERIFIED} mean?`,
-    a: `Advantage Intelligence reads your match video first. A reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark. Every college match is verified. Player Verified checks every match. On Player, or with no plan at all, one match can be verified for ${usd(SINGLE_MATCH_PRICE)}, up to ${SINGLE_MATCH_HOURS} hours of video, then ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.`,
+    a: `Advantage Intelligence reads your match video first. A reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark. Every college match is verified. Player Verified checks every match. On Free and Player, you check the points the AI flags yourself, or have any match verified for ${usd(VERIFIED_HOUR_PRICE)} an hour of video on top of your plan hours, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour without a plan (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match), ${VERIFIED_MIN_HOURS} hour minimum.`,
   },
   hours: {
     q: "How far do my hours go?",

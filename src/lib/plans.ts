@@ -21,9 +21,11 @@ export const EXTRA_HOUR_PRICE = 35;
 // What an extra singles match comes to at EXTRA_HOUR_PRICE, rounded.
 export const EXTRA_MATCH_PRICE = 60;
 
-// Players. Player is AI analysis; on Player Verified a reviewer checks every
-// match. Anyone, with a plan or without, can have one match verified for
-// SINGLE_MATCH_PRICE.
+// Players. The AI charts every point and flags the close calls. On Free and
+// Player the player checks the flags, or has a match Verified by Advantage for
+// VERIFIED_HOUR_PRICE an hour on top of plan hours
+// (PLAYER_VERIFIED_EXTRA_HOUR_PRICE without plan hours). On Player Verified a
+// reviewer checks every point of every match.
 //
 // Rule: a verified hour never costs a player less than $30, the best college
 // rate (Elite). So Player Verified has no yearly discount.
@@ -32,17 +34,16 @@ export const PLAYER_EXTRA_HOUR_PRICE = 5;
 export const PLAYER_EXTRA_MATCH_PRICE = 9;
 // The free plan's first match, once.
 export const FREE_FIRST_MATCH_HOURS = 2;
-// The reviewer's check, per hour of video. Not sold on its own: it prices
-// verified extra hours (PLAYER_VERIFIED_EXTRA_HOUR_PRICE).
+// A reviewer's check, per hour of video, on top of the plan hours a match uses.
+// Charged by the video's actual length, with a minimum of VERIFIED_MIN_HOURS
+// a match.
 export const VERIFIED_HOUR_PRICE = 30;
-// One verified match, with or without a plan: this covers up to
-// SINGLE_MATCH_HOURS of video, then PLAYER_VERIFIED_EXTRA_HOUR_PRICE an hour,
-// counted by the video's actual length.
-export const SINGLE_MATCH_PRICE = 69;
-export const SINGLE_MATCH_HOURS = 2;
-// Player prices hold for as long as the subscription runs.
-// A verified hour past a plan or past a single match: the AI hour plus the check.
+export const VERIFIED_MIN_HOURS = 1;
+// A verified hour without plan hours: the AI hour plus the check. Also the
+// price of Player Verified's extra hours.
 export const PLAYER_VERIFIED_EXTRA_HOUR_PRICE = PLAYER_EXTRA_HOUR_PRICE + VERIFIED_HOUR_PRICE;
+// What a typical singles match comes to at PLAYER_VERIFIED_EXTRA_HOUR_PRICE.
+export const VERIFIED_MATCH_PRICE = Math.round(PLAYER_VERIFIED_EXTRA_HOUR_PRICE * HOURS_PER_MATCH);
 // Codes and invites. A code (a coach's, a creator's or a friend's invite)
 // takes CODE_DISCOUNT_PERCENT off a first-time customer's plan for its first
 // CODE_DISCOUNT_MONTHS months and off their first verified match; one code

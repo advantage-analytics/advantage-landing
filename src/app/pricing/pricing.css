@@ -203,3 +203,7 @@
   .sub-panel.pr-pay h3, .sub-panel.pr-included h3 { font-size: 17px; line-height: 1.3; letter-spacing: -0.2px; }
   .sub-panel.pr-pay p, .sub-panel.pr-included p { margin-top: 4px; font-size: 14px; line-height: 1.55; }
 }
+
+/* The Verified mark beside its name in a table cell. */
+.pr-verified-cell { display: inline-flex; align-items: center; gap: 6px; }
+.pr-verified-cell .vf-check { color: var(--signal-blue); }

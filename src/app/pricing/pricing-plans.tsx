@@ -22,7 +22,6 @@ import {
   EXTRA_MATCH_PRICE,
   FASTER_TURNAROUND_LINE,
   FREE_FIRST_MATCH_HOURS,
-  FREE_LINE,
   FULL_YEAR_SEASON,
   HOURS_PER_MATCH,
   PLAYER_EXTRA_HOUR_PRICE,
@@ -31,8 +30,9 @@ import {
   SPRING_SEASON,
   VERIFIED,
   FOUNDING_PRICE_LINE,
-  SINGLE_MATCH_HOURS,
-  SINGLE_MATCH_PRICE,
+  VERIFIED_HOUR_PRICE,
+  VERIFIED_MATCH_PRICE,
+  VERIFIED_MIN_HOURS,
   singleMatchHref,
   signUpHref,
   usd,
@@ -191,10 +191,11 @@ function collegeTable(): Table {
   };
 }
 
-/* Players: Free, Player and Player Verified, which leads. Player is AI
-   analysis; on Player Verified a person checks every match. One match can be
-   verified for SINGLE_MATCH_PRICE, on Player or with no plan (the strip under
-   the table). What every plan shares is said in rows, not a checklist. */
+/* Players: Free, Player and Player Verified, which leads. The AI charts every
+   point and flags the close calls. On Free and Player the player checks the
+   flags, or pays VERIFIED_HOUR_PRICE an hour for Verified by Advantage; on
+   Player Verified a person checks every point of every match. What every plan
+   shares is said in rows, not a checklist. */
 function playerTable(): Table {
   const P = PLAYER_PLANS;
   const featured = P.findIndex((p) => p.id === "player-verified");
@@ -215,11 +216,9 @@ function playerTable(): Table {
       headline: free(p)
         ? "Your first match"
         : `About ${p.matches} matches a month`,
-      line: free(p)
-        ? FREE_LINE.replace(/\.$/, "")
-        : p.verified
-          ? "Every point checked by a person"
-          : "Every point charted by AI",
+      line: p.verified
+        ? "Charted by AI, checked by a person"
+        : "Every point charted by AI",
       price: free(p)
         ? { fig: "$0", per: "free" }
         : { fig: usd(p.monthly), per: "a month" },
@@ -277,23 +276,23 @@ function playerTable(): Table {
             ),
           },
           {
-            label: "Per match",
+            label: "Checking the calls",
+            hint: "The AI flags the close calls",
+            // Flags are the points the AI isn't sure of; Verified by
+            // Advantage checks every point, not just the flags.
             cells: P.map((p) =>
-              free(p)
-                ? "Free, once"
-                : p.verified
-                  ? figure(
-                      `About ${usd(Math.round(p.monthly / (p.matches ?? 1)))}`,
-                      `${usd(SINGLE_MATCH_PRICE)} without a plan`,
-                    )
-                  : `About ${usd(Math.round(p.monthly / (p.matches ?? 1)))}`,
-            ),
-          },
-          {
-            label: "Checked by a person",
-            // Free has no plan, so the one-off verified match is open to it too.
-            cells: P.map((p) =>
-              p.verified ? "Every match" : `${usd(SINGLE_MATCH_PRICE)} a match`,
+              p.verified
+                ? figure(
+                    <span className="pr-verified-cell">
+                      <VerifiedCheck size={16} />
+                      {VERIFIED}
+                    </span>,
+                    "A person checks every point",
+                  )
+                : figure(
+                    "Checked by you",
+                    `Or Verified, +${usd(VERIFIED_HOUR_PRICE)} an hour`,
+                  ),
             ),
           },
           {
@@ -346,11 +345,14 @@ function OneMatch() {
       <p className="pr-or">or</p>
       <h3>
         Not ready for a plan?{" "}
-        <span>Get one match verified for {usd(SINGLE_MATCH_PRICE)}.</span>
+        <span>
+          Get a match verified for {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an
+          hour.
+        </span>
       </h3>
       <p>
-        A person checks every point. Up to {SINGLE_MATCH_HOURS} hours of video,
-        then {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
+        A person checks every point. About {usd(VERIFIED_MATCH_PRICE)} for a
+        typical match, {VERIFIED_MIN_HOURS} hour minimum.
       </p>
       <a
         className="pr-onematch-link"
@@ -375,6 +377,7 @@ const TABLES: Record<Audience, Table> = {
   college: collegeTable(),
   individual: playerTable(),
 };
+
 
 function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
   const cols = table.plans.length;
@@ -677,6 +680,11 @@ export function PricingBody({
                 <span>
                   Monthly hours don’t carry over; extra hours last{" "}
                   {EXTRA_HOURS_VALID_MONTHS} months.
+                </span>
+                <span>
+                  {VERIFIED} is {usd(VERIFIED_HOUR_PRICE)} an hour on top of
+                  plan hours, or {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour
+                  without a plan; {VERIFIED_MIN_HOURS} hour minimum a match.
                 </span>
                 <span>{FOUNDING_PRICE_LINE}</span>
               </>
