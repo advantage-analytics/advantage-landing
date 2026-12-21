@@ -182,7 +182,7 @@ export default function Page() {
                 <td>1080p30 &middot; Most Compatible</td>
                 <td className="is-num">about 130 MB</td>
                 <td className="is-num">about 15 GB</td>
-                <td>Over {VIDEO_MAX_SIZE}: trimmed or compressed first</td>
+                <td>Goes up as filmed if it stays under {VIDEO_MAX_SIZE}; any longer and it&rsquo;s trimmed or compressed first</td>
               </tr>
             </tbody>
           </table>

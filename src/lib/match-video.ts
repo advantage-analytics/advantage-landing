@@ -19,11 +19,11 @@ export const VIDEO_FORMATS = "MP4 or MOV";
 // accepts most phone and camera formats and converts HEVC and 4K to this
 // itself; the export guide names it as the one that works best.
 export const VIDEO_FORMAT_BEST = "MP4 (H.264)";
-export const VIDEO_MAX_SIZE = "8 GB";
+export const VIDEO_MAX_SIZE = "16 GB";
 
-// About 60 MB a minute at 1080p30 on a phone, so an hour is ~3.5 GB and a
-// long three-setter can cross the limit. The export guide leads with this so a
-// coach can judge their own file before they try.
+// About 60 MB a minute at 1080p30 on a phone, so an hour is ~3.5 GB. Only a
+// long match filmed in 4K or Most Compatible gets near the limit. The export
+// guide leads with this so a coach can judge their own file before they try.
 export const VIDEO_SIZE_PER_HOUR = "3.5 GB";
 
 // Before the match: where the camera goes and how it's set.
