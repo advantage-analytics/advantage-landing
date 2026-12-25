@@ -126,8 +126,8 @@ function collegeTable(): Table {
     included: [
       `Every match ${VERIFIED}`,
       "Roster, roles and Team Home",
-      "Team film and opponent scouting",
-      "Team digests",
+      "Team film and playlists",
+      "Opponent scouting and profiles",
     ],
     plans: P.map((p, i) => ({
       id: p.id,
@@ -178,7 +178,7 @@ function collegeTable(): Table {
         rows: [
           {
             label: "Team size",
-            cells: P.map((p) => `Up to ${p.rosterCap} people`),
+            cells: P.map((p) => `Up to ${p.rosterCap} players`),
           },
           {
             label: "Ask questions",
@@ -604,7 +604,7 @@ export function PricingBody({
           <ProofHead
             eyebrow="The plans"
             title={college ? "Priced by the season." : "One player, one plan."}
-            tail={college ? "Every match verified." : "Priced by the match."}
+            tail={college ? "Every match verified." : "Priced by the hour of video."}
             aside={
               college
                 ? `Spring runs ${SPRING_SEASON}, a full year ${FULL_YEAR_SEASON}. Clubs, academies and high schools use these plans too.`

@@ -164,7 +164,7 @@ export type CollegePlan = {
   fullYear: Allowance;
   // Ask questions a month, shared by the whole team.
   askPool: number;
-  // People in the team workspace: players, coaches and staff.
+  // Players on the roster. Coaches and staff don't count.
   // CONFIRM: proposed caps, not yet signed off.
   rosterCap: number;
 };
@@ -198,6 +198,8 @@ export const COLLEGE_PLANS: readonly CollegePlan[] = [
     rosterCap: 35,
   },
 ];
+// The largest roster a listed plan takes.
+export const MAX_ROSTER = Math.max(...COLLEGE_PLANS.map((p) => p.rosterCap));
 
 /** The "Talk to us" form, with the plan preselected. */
 export function salesHref(plan?: CollegePlan["id"]): string {

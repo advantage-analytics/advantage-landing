@@ -36,7 +36,7 @@ export function GET() {
     .join("\n");
   const college = COLLEGE_PLANS.map(
     (p) =>
-      `- ${p.name}: ${usd(p.spring.price)} for the spring season (about ${p.spring.matches} verified matches, ${p.spring.hours} hours) or ${usd(p.fullYear.price)} for the full year (about ${p.fullYear.matches} verified matches, ${p.fullYear.hours} hours). Up to ${p.rosterCap} people, ${p.askPool.toLocaleString("en-US")} Ask questions a month shared by the team.`,
+      `- ${p.name}: ${usd(p.spring.price)} for the spring season (about ${p.spring.matches} verified matches, ${p.spring.hours} hours) or ${usd(p.fullYear.price)} for the full year (about ${p.fullYear.matches} verified matches, ${p.fullYear.hours} hours). Up to ${p.rosterCap} players, ${p.askPool.toLocaleString("en-US")} Ask questions a month shared by the team.`,
   ).join("\n");
   const body = `# Advantage
 
@@ -53,11 +53,11 @@ export function GET() {
 ## Who it is for
 
 - Players who compete, from league players to college athletes, and a coach who works with one player
-- College programs, with every player on the roster
+- College programs, with players, coaches and staff in one workspace
 
 ## Pricing
 
-Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour for players on Player (about ${usd(PLAYER_EXTRA_MATCH_PRICE)} a match), ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour and verified on Player Verified, and ${usd(EXTRA_HOUR_PRICE)} an hour for college programs (about ${usd(EXTRA_MATCH_PRICE)} a match). Every college match is ${VERIFIED}. On Free and Player, players check the points the AI flags themselves, or add ${VERIFIED} to any match for ${usd(VERIFIED_HOUR_PRICE)} an hour of video on top of plan hours, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour without a plan (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match), ${VERIFIED_MIN_HOURS} hour minimum a match. Players can buy as many extra hours as they need. ${PLAN_FAQ.codes.a.replace(/^Yes\. /, "")} Player prices are founding prices, locked for as long as the subscription runs. ${FASTER_TURNAROUND_LINE}
+Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour for players on Free and Player (about ${usd(PLAYER_EXTRA_MATCH_PRICE)} a match), ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour and verified on Player Verified, and ${usd(EXTRA_HOUR_PRICE)} an hour for college programs (about ${usd(EXTRA_MATCH_PRICE)} a match). Every college match is ${VERIFIED}. On Free and Player, players check the points the AI flags themselves, or add ${VERIFIED} to any match for ${usd(VERIFIED_HOUR_PRICE)} an hour of video on top of plan hours, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour without a plan (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match), ${VERIFIED_MIN_HOURS} hour minimum a match. Players can buy as many extra hours as they need. ${PLAN_FAQ.codes.a.replace(/^Yes\. /, "")} Player prices are founding prices, locked for as long as the subscription runs. ${FASTER_TURNAROUND_LINE}
 
 Players (one player per plan):
 - Free: ${FREE_LINE} First match free (up to ${FREE_FIRST_MATCH_HOURS} hours of video, charted by AI, not verified), unlimited SwingVision imports and ${free.ask} Ask questions a month.
