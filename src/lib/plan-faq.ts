@@ -71,7 +71,7 @@ export const PLAN_FAQ = {
   // match video) and the Guardian Terms.
   film: {
     q: "Who can see my film?",
-    a: "You, and everyone in your team workspace if you’re on a team. Anyone you send a match link to can see that match, and an AI app you connect can read your matches. To analyze and check a match, our video analysis provider and people working for us, including contractors under confidentiality, can see it too.",
+    a: "Your personal matches are only for you. A match in a team workspace can be seen by that team’s coaches, staff and players, unless staff hide it from players, and scouting film only by the owner, coaches and staff. Anyone you send a match link to can see that match, and an AI app you connect can read your matches. To analyze and check a match, our video analysis provider and people working for us, including contractors under confidentiality, can see it too.",
   },
   doubles: { q: "Does doubles work?", a: "Not yet. Doubles can’t be uploaded yet; singles only for now." },
   switching: {
@@ -80,7 +80,7 @@ export const PLAN_FAQ = {
   },
   accounts: {
     q: "Do players need their own account?",
-    a: "Yes. Each player signs in with their own account and joins the team. Everyone in the team workspace can see the team's film, except scouting film, which only the owner, coaches and staff see.",
+    a: "Not to start. A coach can add players to the roster and upload their matches without one. A player who wants to see their matches makes a free account and joins the team.",
   },
   onePlayer: {
     q: "Can one plan cover two players?",
@@ -96,7 +96,11 @@ export const PLAN_FAQ = {
   },
   ready: {
     q: "How do I know when a match is ready?",
-    a: "You get an email when it's ready.",
+    a: "You get an email when it’s ready. If the match is being verified, you get another when every point has been checked.",
+  },
+  beta: {
+    q: "I used the beta. What changes on January 1?",
+    a: `Everything you’ve already uploaded stays: your matches, reports and film. SwingVision imports stay free. Your next match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video. After that, analyzing a match needs a plan, extra hours or a verified match. Nothing is charged until you choose. A team on a pilot keeps it until the pilot ends.`,
   },
 } as const satisfies Record<string, Qa>;
 
@@ -114,4 +118,5 @@ export const PRICING_QA: readonly Qa[] = [
   PLAN_FAQ.accounts,
   PLAN_FAQ.onePlayer,
   PLAN_FAQ.coach,
+  PLAN_FAQ.beta,
 ];
