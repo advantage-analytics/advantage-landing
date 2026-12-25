@@ -4,8 +4,9 @@ import { VERIFIED } from "@/lib/plans";
 import "./verified.css";
 
 /* Verified by Advantage: what the paid step up is and why it exists. Every
-   match starts with Advantage Intelligence; on paid plans a reviewer then
-   checks every point.
+   match starts with Advantage Intelligence; on college plans and Player
+   Verified, or when a player verifies a match, a reviewer then checks every
+   point.
 
    The section reads as a key beside an example: the life of a match runs
    down the left (Analyzing, Verification pending, Verified by Advantage),
@@ -166,7 +167,8 @@ function Timeline() {
         </span>
         <strong>{PENDING}</strong>
         <span>
-          On paid plans, a reviewer checks the calls a camera can’t settle.
+          On college plans and Player Verified, or when you verify a match, a
+          reviewer checks the calls a camera can’t settle.
         </span>
       </li>
       <li className="vf-step is-verified">

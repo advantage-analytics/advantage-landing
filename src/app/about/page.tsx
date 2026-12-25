@@ -34,7 +34,7 @@ const AUDIENCES = [
   {
     Icon: GraduationCap,
     name: "College programs",
-    line: "Your full roster and every dual in one place, with a reviewer on every point when you upgrade.",
+    line: "Your full roster and every dual in one place, with a reviewer on every point.",
   },
 ] as const;
 

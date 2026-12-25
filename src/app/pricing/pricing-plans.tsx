@@ -12,23 +12,31 @@ import {
 import { Check, ChevronDown, GraduationCap, UserRound } from "lucide-react";
 import { ProofHead } from "@/components/perspective/band-parts";
 import { BookCallButton } from "@/components/perspective/walkthrough-band";
+import { VerifiedCheck } from "@/components/perspective/verified";
 import { trackEvent } from "@/lib/analytics";
 import {
   COLLEGE_PLANS,
   EXTRA_HOUR_PRICE,
+  ENTRY_PLAYER_PLAN,
   EXTRA_HOURS_VALID_MONTHS,
   EXTRA_MATCH_PRICE,
   FASTER_TURNAROUND_LINE,
+  FREE_FIRST_MATCH_HOURS,
   FULL_YEAR_SEASON,
   HOURS_PER_MATCH,
+  PLAYER_EXTRA_HOUR_PRICE,
   PLAYER_PLANS,
-  SECOND_TEAM_DISCOUNT_PERCENT,
+  PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   SPRING_SEASON,
   VERIFIED,
-  playerHeadline,
+  FOUNDING_PRICE_LINE,
+  VERIFIED_HOUR_PRICE,
+  VERIFIED_MATCH_PRICE,
+  VERIFIED_MIN_HOURS,
+  singleMatchHref,
   signUpHref,
   usd,
-  yearlyPerMonth,
+  monthsFreeLabel,
 } from "@/lib/plans";
 
 /* The plans on /pricing and the one switch the rest of the page follows:
@@ -68,6 +76,8 @@ type Section = { title?: string; rows: readonly Row[] };
 type Plan = {
   id: string;
   name: string;
+  // The Verified mark beside the name, for a plan where every match is checked.
+  badge?: boolean;
   headline: string;
   line: string;
   detail?: string;
@@ -116,13 +126,13 @@ function collegeTable(): Table {
     included: [
       `Every match ${VERIFIED}`,
       "Roster, roles and Team Home",
-      "Team film and opponent scouting",
-      "Team digests",
+      "Team film and playlists",
+      "Opponent scouting and profiles",
     ],
     plans: P.map((p, i) => ({
       id: p.id,
       name: p.name,
-      headline: `About ${p.spring.matches} verified matches in spring`,
+      headline: `About ${p.spring.matches} matches in spring`,
       line: p.covers,
       detail: `${p.covers}. ${p.spring.hours} hours of video in spring.`,
       price: { fig: usd(p.spring.price), per: "spring" },
@@ -168,7 +178,7 @@ function collegeTable(): Table {
         rows: [
           {
             label: "Team size",
-            cells: P.map((p) => `Up to ${p.rosterCap} people`),
+            cells: P.map((p) => `Up to ${p.rosterCap} players`),
           },
           {
             label: "Ask questions",
@@ -181,26 +191,34 @@ function collegeTable(): Table {
   };
 }
 
+/* Players: Free, Player and Player Verified, which leads. The AI charts every
+   point and flags the close calls. On Free and Player the player checks the
+   flags, or pays VERIFIED_HOUR_PRICE an hour for Verified by Advantage; on
+   Player Verified a person checks every point of every match. What every plan
+   shares is said in rows, not a checklist. */
 function playerTable(): Table {
   const P = PLAYER_PLANS;
-  const featured = P.findIndex((p) => p.id === "player");
+  const featured = P.findIndex((p) => p.id === "player-verified");
   const free = (p: (typeof P)[number]) => p.id === "free";
+  const ctaLabel: Record<(typeof P)[number]["id"], string> = {
+    free: "Sign up free",
+    player: "Choose Player",
+    "player-verified": "Choose Verified",
+  };
   return {
     featured,
-    ctaNote: "Monthly or yearly at sign-up",
-    included: [
-      "Unlimited SwingVision imports",
-      "Stats, court charts and film",
-      "Fix any point yourself",
-      "Share a match by link",
-    ],
+    ctaNote: "Pick your billing at sign-up",
+    included: [],
     plans: P.map((p, i) => ({
       id: p.id,
       name: p.name,
-      headline: playerHeadline(p),
-      line: free(p)
-        ? "No video hours. Add hours any time."
-        : `${p.hours} hours of match video`,
+      badge: p.verified,
+      headline: free(p)
+        ? "Your first match"
+        : `About ${p.matches} matches a month`,
+      line: p.verified
+        ? "Charted by AI, checked by a person"
+        : "Every point charted by AI",
       price: free(p)
         ? { fig: "$0", per: "free" }
         : { fig: usd(p.monthly), per: "a month" },
@@ -214,7 +232,7 @@ function playerTable(): Table {
             trackEvent("plan_cta_clicked", { plan: p.id, period: "individual" })
           }
         >
-          {free(p) ? "Sign up free" : `Choose ${p.name} plan`}
+          {ctaLabel[p.id]}
         </a>
       ),
     })),
@@ -230,15 +248,16 @@ function playerTable(): Table {
           },
           {
             label: "Billed yearly",
-            hint: "Paid once a year",
+            hint: `${monthsFreeLabel(ENTRY_PLAYER_PLAN)} on Player`,
             cells: P.map((p) =>
               free(p)
                 ? muted("Free", p.id)
-                : figure(
-                    `${usd(p.yearly)} a year`,
-                    `${usd(yearlyPerMonth(p))} a month`,
-                    "1 month free",
-                  ),
+                : p.yearly === null
+                  ? muted("Monthly only", p.id)
+                  : figure(
+                      `${usd(p.yearly)} a year`,
+                      `Save ${usd(p.monthly * 12 - p.yearly)}`,
+                    ),
             ),
           },
         ],
@@ -247,20 +266,54 @@ function playerTable(): Table {
         title: "What’s different",
         rows: [
           {
-            label: VERIFIED,
-            cells: P.map((p) => (p.verified ? "Every match" : null)),
+            label: "Match video",
+            cells: P.map((p) =>
+              free(p)
+                ? `First match, up to ${FREE_FIRST_MATCH_HOURS} hours`
+                : p.verified
+                  ? `${p.hours} verified hours a month`
+                  : `${p.hours} hours a month`,
+            ),
+          },
+          {
+            label: "Checking the calls",
+            hint: "The AI flags the close calls",
+            // Flags are the points the AI isn't sure of; Verified by
+            // Advantage checks every point, not just the flags.
+            cells: P.map((p) =>
+              p.verified
+                ? figure(
+                    <span className="pr-verified-cell">
+                      <VerifiedCheck size={16} />
+                      {VERIFIED}
+                    </span>,
+                    "A person checks every point",
+                  )
+                : figure(
+                    "Checked by you",
+                    `Or Verified, +${usd(VERIFIED_HOUR_PRICE)} an hour`,
+                  ),
+            ),
           },
           {
             label: "Ask questions",
             hint: "In Advantage or your AI app",
             cells: P.map((p) =>
-              p.ask === null ? "Unlimited" : `${p.ask} a month`,
+              p.ask === null ? "Unlimited" : `${p.ask} questions a month`,
             ),
           },
         ],
       },
     ],
   };
+}
+
+function PlanBadge() {
+  return (
+    <span className="pr-badge" role="img" aria-label={VERIFIED}>
+      <VerifiedCheck size={18} />
+    </span>
+  );
 }
 
 // The shared features as a checklist, in the table and in the phone list.
@@ -283,11 +336,48 @@ function Checks({
   );
 }
 
+/* Players only, under the table: one verified match with no plan, for the
+   parent or private coach who won't subscribe. An "or" and one centred
+   line, so it reads as the other way in rather than another plan. */
+function OneMatch() {
+  return (
+    <div className="pr-onematch">
+      <p className="pr-or">or</p>
+      <h3>
+        Not ready for a plan?{" "}
+        <span>
+          Get a match verified for {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an
+          hour.
+        </span>
+      </h3>
+      <p>
+        A person checks every point. About {usd(VERIFIED_MATCH_PRICE)} for a
+        typical match, {VERIFIED_MIN_HOURS} hour minimum.
+      </p>
+      <a
+        className="pr-onematch-link"
+        href={singleMatchHref()}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() =>
+          trackEvent("plan_cta_clicked", {
+            plan: "single-match",
+            period: "individual",
+          })
+        }
+      >
+        Upload one match <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  );
+}
+
 // Built once: they read only module constants.
 const TABLES: Record<Audience, Table> = {
   college: collegeTable(),
   individual: playerTable(),
 };
+
 
 function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
   const cols = table.plans.length;
@@ -308,7 +398,10 @@ function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
               <td className="pr-corner" />
               {table.plans.map((p, i) => (
                 <th scope="col" className={tint(i)} key={p.id}>
-                  <span className="pr-name">{p.name}</span>
+                  <span className="pr-name">
+                    {p.name}
+                    {p.badge ? <PlanBadge /> : null}
+                  </span>
                   <span className="pr-headline">{p.headline}</span>
                   <span className="pr-line">{p.line}</span>
                 </th>
@@ -340,16 +433,20 @@ function PlanTable({ table, tabId }: { table: Table; tabId: string }) {
                 ))}
               </Fragment>
             ))}
-            <tr className="pr-sec">
-              <th scope="rowgroup" colSpan={cols + 1}>
-                On every plan
-              </th>
-            </tr>
-            <tr className="pr-every">
-              <td colSpan={cols + 1}>
-                <Checks items={table.included} className="pr-checks" />
-              </td>
-            </tr>
+            {table.included.length ? (
+              <>
+                <tr className="pr-sec">
+                  <th scope="rowgroup" colSpan={cols + 1}>
+                    On every plan
+                  </th>
+                </tr>
+                <tr className="pr-every">
+                  <td colSpan={cols + 1}>
+                    <Checks items={table.included} className="pr-checks" />
+                  </td>
+                </tr>
+              </>
+            ) : null}
             <tr className="pr-ctas">
               <td className="pr-cta-note">{table.ctaNote}</td>
               {table.plans.map((p, i) => (
@@ -387,7 +484,10 @@ function PlanList({ table }: { table: Table }) {
               onClick={() => setOpen(isOpen ? null : i)}
             >
               <span className="pr-item-name">
-                <span className="pr-name">{p.name}</span>
+                <span className="pr-name">
+                  {p.name}
+                  {p.badge ? <PlanBadge /> : null}
+                </span>
                 <span className="pr-line">{p.headline}</span>
               </span>
               <span className="pr-item-price">
@@ -429,8 +529,12 @@ function PlanList({ table }: { table: Table }) {
                   </dl>
                 </Fragment>
               ))}
-              <p className="pr-item-sec">On every plan</p>
-              <Checks items={table.included} className="pr-item-checks" />
+              {table.included.length ? (
+                <>
+                  <p className="pr-item-sec">On every plan</p>
+                  <Checks items={table.included} className="pr-item-checks" />
+                </>
+              ) : null}
               <div className="pr-item-cta">
                 {p.cta}
                 <span className="pr-cta-note">{table.ctaNote}</span>
@@ -499,12 +603,12 @@ export function PricingBody({
         <div className="wrap">
           <ProofHead
             eyebrow="The plans"
-            title={college ? "Priced by the season." : "Priced by the month."}
-            tail="Charged in hours of video."
+            title={college ? "Priced by the season." : "One player, one plan."}
+            tail={college ? "Every match verified." : "Priced by the hour of video."}
             aside={
               college
-                ? `Spring runs ${SPRING_SEASON}, a full year ${FULL_YEAR_SEASON}. Clubs and high schools choose these plans too.`
-                : "Each plan is for one player, signed up by the player or by the coach who works with them. Choose monthly or yearly when you sign up."
+                ? `Spring runs ${SPRING_SEASON}, a full year ${FULL_YEAR_SEASON}. Clubs, academies and high schools use these plans too.`
+                : "Each plan is for one player, signed up by the player or by the coach who works with them."
             }
           />
 
@@ -540,35 +644,49 @@ export function PricingBody({
           </div>
 
           <PlanTable key={tab} table={TABLES[tab]} tabId={`pr-tab-${tab}`} />
+          {college ? null : <OneMatch />}
 
+          {/* The small print, in the same order on both tabs: how hours
+              work, then extras, then price or contact. */}
           <p className="pr-terms">
-            <span>
-              Extra hours are {usd(EXTRA_HOUR_PRICE)} an hour (about{" "}
-              {usd(EXTRA_MATCH_PRICE)} per extra match)
-              {college ? "." : ", on any plan."}
-            </span>
             <span>
               A singles match is about {HOURS_PER_MATCH} hours of video. Longer
               matches use more.
             </span>
             {college ? (
               <>
-                <span>Hours last until the end of your season.</span>
-                {/* <span>A second team at the same school is {SECOND_TEAM_DISCOUNT_PERCENT}% off.</span> */}
+                <span>
+                  Hours last until the end of your season. Extra verified hours
+                  are {usd(EXTRA_HOUR_PRICE)} an hour, about{" "}
+                  {usd(EXTRA_MATCH_PRICE)} a match.
+                </span>
+                <span>
+                  Coaching men’s and women’s teams? Ask about{" "}
+                  <a href="/contact#write">multi-team pricing</a>.
+                </span>
                 <span>{FASTER_TURNAROUND_LINE}</span>
                 <span>
                   Rather write? <a href="/contact#write">Send us a message</a>{" "}
-                  and we reply with a quote.
+                  and we’ll reply with a quote.
                 </span>
               </>
             ) : (
               <>
                 <span>
-                  Monthly hours don’t carry over. Extra hours last{" "}
+                  Extra hours: {usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, or{" "}
+                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} verified. Buy as many
+                  as you need.
+                </span>
+                <span>
+                  Monthly hours don’t carry over; extra hours last{" "}
                   {EXTRA_HOURS_VALID_MONTHS} months.
                 </span>
-                <span>One player per plan.</span>
-                <span>Share any match with your coach by link.</span>
+                <span>
+                  {VERIFIED} is {usd(VERIFIED_HOUR_PRICE)} an hour on top of
+                  plan hours, or {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour
+                  without a plan; {VERIFIED_MIN_HOURS} hour minimum a match.
+                </span>
+                <span>{FOUNDING_PRICE_LINE}</span>
               </>
             )}
           </p>

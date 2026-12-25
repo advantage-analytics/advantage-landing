@@ -16,10 +16,49 @@ import { links } from "./links";
 
 export const HOURS_PER_MATCH = 1.8;
 
-// Add-ons and terms that apply across plans.
+// Extra hours for college programs, where every match is verified.
 export const EXTRA_HOUR_PRICE = 35;
 // What an extra singles match comes to at EXTRA_HOUR_PRICE, rounded.
 export const EXTRA_MATCH_PRICE = 60;
+
+// Players. The AI charts every point and flags the close calls. On Free and
+// Player the player checks the flags, or has a match Verified by Advantage for
+// VERIFIED_HOUR_PRICE an hour on top of plan hours
+// (PLAYER_VERIFIED_EXTRA_HOUR_PRICE without plan hours). On Player Verified a
+// reviewer checks every point of every match.
+//
+// Rule: a verified hour never costs a player less than $30, the best college
+// rate (Elite). So Player Verified has no yearly discount.
+export const PLAYER_EXTRA_HOUR_PRICE = 5;
+// What an extra singles match comes to at PLAYER_EXTRA_HOUR_PRICE, rounded.
+export const PLAYER_EXTRA_MATCH_PRICE = 9;
+// The free plan's first match, once.
+export const FREE_FIRST_MATCH_HOURS = 2;
+// A reviewer's check, per hour of video, on top of the plan hours a match uses.
+// Charged by the video's actual length, with a minimum of VERIFIED_MIN_HOURS
+// a match.
+export const VERIFIED_HOUR_PRICE = 30;
+export const VERIFIED_MIN_HOURS = 1;
+// A verified hour without plan hours: the AI hour plus the check. Also the
+// price of Player Verified's extra hours.
+export const PLAYER_VERIFIED_EXTRA_HOUR_PRICE = PLAYER_EXTRA_HOUR_PRICE + VERIFIED_HOUR_PRICE;
+// What a typical singles match comes to at PLAYER_VERIFIED_EXTRA_HOUR_PRICE.
+export const VERIFIED_MATCH_PRICE = Math.round(PLAYER_VERIFIED_EXTRA_HOUR_PRICE * HOURS_PER_MATCH);
+// Codes and invites. A code (a coach's, a creator's or a friend's invite)
+// takes CODE_DISCOUNT_PERCENT off a first-time customer's plan for its first
+// CODE_DISCOUNT_MONTHS months and off their first verified match; one code
+// per player, and extra hours stay full price. The player who shared an
+// invite gets INVITE_REWARD_HOURS verified hours when the friend's first
+// subscription payment goes through, for up to INVITE_MAX_FRIENDS friends in
+// any INVITE_WINDOW_MONTHS months; those hours last
+// INVITE_HOURS_VALID_MONTHS months.
+export const CODE_DISCOUNT_PERCENT = 10;
+export const CODE_DISCOUNT_MONTHS = 12;
+export const INVITE_REWARD_HOURS = 2;
+export const INVITE_MAX_FRIENDS = 10;
+export const INVITE_WINDOW_MONTHS = 12;
+export const INVITE_HOURS_VALID_MONTHS = 12;
+export const FOUNDING_PRICE_LINE = "Founding price: locked for as long as you stay subscribed.";
 export const EXTRA_HOURS_VALID_MONTHS = 12;
 export const SECOND_TEAM_DISCOUNT_PERCENT = 20;
 export const MAX_INSTALLMENTS = 5;
@@ -47,14 +86,18 @@ export function usd(n: number): string {
 // One player per plan: the player, or a coach who works with just that
 // player. A coach with several players needs one plan for each.
 export type PlayerPlan = {
-  id: "free" | "player" | "player-pro";
+  id: "free" | "player" | "player-verified";
   name: string;
   monthly: number;
-  yearly: number;
+  // null: monthly only (Player Verified, see the rule above).
+  yearly: number | null;
   // Hours of match video a month, and about how many matches they cover.
-  // The free plan has none: it imports matches, and can buy extra hours.
+  // The free plan has none: its first match is free (FREE_FIRST_MATCH_HOURS),
+  // then it imports matches and can buy extra hours.
   hours: number | null;
   matches: number | null;
+  // A reviewer checks every match on the plan (Player Verified). On the
+  // other plans a player pays VERIFIED_HOUR_PRICE to verify a match.
   verified: boolean;
   // Ask questions a month; null is unlimited (fair use applies, unstated).
   ask: number | null;
@@ -62,21 +105,39 @@ export type PlayerPlan = {
 
 export const PLAYER_PLANS: readonly PlayerPlan[] = [
   { id: "free", name: "Free", monthly: 0, yearly: 0, hours: null, matches: null, verified: false, ask: 20 },
-  { id: "player", name: "Player", monthly: 150, yearly: 1650, hours: 5, matches: 3, verified: true, ask: null },
-  { id: "player-pro", name: "Player Pro", monthly: 300, yearly: 3300, hours: 10, matches: 6, verified: true, ask: null },
+  { id: "player", name: "Player", monthly: 49, yearly: 490, hours: 10, matches: 5, verified: false, ask: null },
+  { id: "player-verified", name: "Player Verified", monthly: 299, yearly: null, hours: 10, matches: 5, verified: true, ask: null },
 ];
 
 // The cheapest paid plan, which "from $X a month" lines quote.
 export const ENTRY_PLAYER_PLAN = PLAYER_PLANS.find((p) => p.id === "player")!;
 
-/** "About 3 verified matches a month", the line under a paid plan's name. */
+/** "About 5 matches a month", the line under a paid plan's name. */
 export function playerHeadline(p: PlayerPlan): string {
-  return p.matches ? `About ${p.matches} verified matches a month` : FREE_LINE.replace(/\.$/, "");
+  if (!p.matches) return FREE_LINE.replace(/\.$/, "");
+  return `About ${p.matches} ${p.verified ? "verified " : ""}matches a month`;
+}
+
+/** Months free when paying yearly: twelve monthly payments less the year. */
+export function yearlyMonthsFree(p: PlayerPlan): number {
+  return p.yearly && p.monthly ? Math.round(12 - p.yearly / p.monthly) : 0;
+}
+
+/** "1 month free", "2 months free". */
+export function monthsFreeLabel(p: PlayerPlan): string {
+  const n = yearlyMonthsFree(p);
+  return `${n} ${n === 1 ? "month" : "months"} free`;
 }
 
 /** The yearly price spread over twelve months. */
-export function yearlyPerMonth(p: PlayerPlan): number {
-  return Math.round((p.yearly / 12) * 100) / 100;
+export function yearlyPerMonth(p: PlayerPlan): number | null {
+  return p.yearly === null ? null : Math.round((p.yearly / 12) * 100) / 100;
+}
+
+/** One verified match without a plan: sign-up, carrying the choice for the
+    dashboard. */
+export function singleMatchHref(): string {
+  return `${links.signUp}?${new URLSearchParams({ plan: "single-match" })}`;
 }
 
 /** Sign-up, carrying the plan for the dashboard to read. Paid plans start
@@ -103,7 +164,7 @@ export type CollegePlan = {
   fullYear: Allowance;
   // Ask questions a month, shared by the whole team.
   askPool: number;
-  // People in the team workspace: players, coaches and staff.
+  // Players on the roster. Coaches and staff don't count.
   // CONFIRM: proposed caps, not yet signed off.
   rosterCap: number;
 };
@@ -113,8 +174,8 @@ export const COLLEGE_PLANS: readonly CollegePlan[] = [
     id: "starter",
     name: "Starter",
     covers: "Your top courts, every dual",
-    spring: { price: 3000, hours: 80, matches: 45 },
-    fullYear: { price: 4800, hours: 130, matches: 70 },
+    spring: { price: 3000, hours: 90, matches: 50 },
+    fullYear: { price: 4800, hours: 145, matches: 80 },
     askPool: 500,
     rosterCap: 25,
   },
@@ -137,6 +198,8 @@ export const COLLEGE_PLANS: readonly CollegePlan[] = [
     rosterCap: 35,
   },
 ];
+// The largest roster a listed plan takes.
+export const MAX_ROSTER = Math.max(...COLLEGE_PLANS.map((p) => p.rosterCap));
 
 /** The "Talk to us" form, with the plan preselected. */
 export function salesHref(plan?: CollegePlan["id"]): string {

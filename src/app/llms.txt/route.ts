@@ -1,3 +1,4 @@
+import { PLAN_FAQ } from "@/lib/plan-faq";
 import { CONTACT_EMAIL } from "@/lib/links";
 import { absoluteUrl } from "@/lib/site";
 import {
@@ -5,10 +6,17 @@ import {
   EXTRA_HOUR_PRICE,
   EXTRA_MATCH_PRICE,
   FASTER_TURNAROUND_LINE,
+  FREE_FIRST_MATCH_HOURS,
   FREE_LINE,
   HOURS_PER_MATCH,
+  PLAYER_EXTRA_HOUR_PRICE,
+  PLAYER_EXTRA_MATCH_PRICE,
   PLAYER_PLANS,
+  PLAYER_VERIFIED_EXTRA_HOUR_PRICE,
   VERIFIED,
+  VERIFIED_HOUR_PRICE,
+  VERIFIED_MATCH_PRICE,
+  VERIFIED_MIN_HOURS,
   usd,
 } from "@/lib/plans";
 
@@ -23,12 +31,12 @@ export function GET() {
   const players = PLAYER_PLANS.filter((p) => p.id !== "free")
     .map(
       (p) =>
-        `- ${p.name}: ${usd(p.monthly)} a month or ${usd(p.yearly)} a year, about ${p.matches} verified singles matches a month (${p.hours} hours of video). Unlimited Ask questions.`,
+        `- ${p.name}: ${usd(p.monthly)} a month${p.yearly === null ? " (monthly only)" : ` or ${usd(p.yearly)} a year`}, about ${p.matches} ${p.verified ? `singles matches a month, every one ${VERIFIED}` : "singles matches a month"} (${p.hours} hours of video). Unlimited Ask questions.`,
     )
     .join("\n");
   const college = COLLEGE_PLANS.map(
     (p) =>
-      `- ${p.name}: ${usd(p.spring.price)} for the spring season (about ${p.spring.matches} verified matches, ${p.spring.hours} hours) or ${usd(p.fullYear.price)} for the full year (about ${p.fullYear.matches} verified matches, ${p.fullYear.hours} hours). Up to ${p.rosterCap} people, ${p.askPool.toLocaleString("en-US")} Ask questions a month shared by the team.`,
+      `- ${p.name}: ${usd(p.spring.price)} for the spring season (about ${p.spring.matches} verified matches, ${p.spring.hours} hours) or ${usd(p.fullYear.price)} for the full year (about ${p.fullYear.matches} verified matches, ${p.fullYear.hours} hours). Up to ${p.rosterCap} players, ${p.askPool.toLocaleString("en-US")} Ask questions a month shared by the team.`,
   ).join("\n");
   const body = `# Advantage
 
@@ -45,14 +53,14 @@ export function GET() {
 ## Who it is for
 
 - Players who compete, from league players to college athletes, and a coach who works with one player
-- College programs, with every player on the roster
+- College programs, with players, coaches and staff in one workspace
 
 ## Pricing
 
-Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(EXTRA_HOUR_PRICE)} an hour (about ${usd(EXTRA_MATCH_PRICE)} per extra match) on any plan. Every match on a paid plan is ${VERIFIED}. ${FASTER_TURNAROUND_LINE}
+Plans are charged in hours of match video. A singles match is about ${HOURS_PER_MATCH} hours of video, so match counts are estimates. Extra hours are ${usd(PLAYER_EXTRA_HOUR_PRICE)} an hour for players on Free and Player (about ${usd(PLAYER_EXTRA_MATCH_PRICE)} a match), ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour and verified on Player Verified, and ${usd(EXTRA_HOUR_PRICE)} an hour for college programs (about ${usd(EXTRA_MATCH_PRICE)} a match). Every college match is ${VERIFIED}. On Free and Player, players check the points the AI flags themselves, or add ${VERIFIED} to any match for ${usd(VERIFIED_HOUR_PRICE)} an hour of video on top of plan hours, or ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour without a plan (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match), ${VERIFIED_MIN_HOURS} hour minimum a match. Players can buy as many extra hours as they need. ${PLAN_FAQ.codes.a.replace(/^Yes\. /, "")} Player prices are founding prices, locked for as long as the subscription runs. ${FASTER_TURNAROUND_LINE}
 
 Players (one player per plan):
-- Free: ${FREE_LINE} Unlimited SwingVision imports and ${free.ask} Ask questions a month; no video hours included.
+- Free: ${FREE_LINE} First match free (up to ${FREE_FIRST_MATCH_HOURS} hours of video, charted by AI, not verified), unlimited SwingVision imports and ${free.ask} Ask questions a month.
 ${players}
 
 College programs:
