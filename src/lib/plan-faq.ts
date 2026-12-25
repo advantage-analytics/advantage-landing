@@ -71,7 +71,7 @@ export const PLAN_FAQ = {
   // match video) and the Guardian Terms.
   film: {
     q: "Who can see my film?",
-    a: "Your personal matches are only for you. A match in a team workspace can be seen by that team’s coaches, staff and players, unless staff hide it from players, and scouting film only by the owner, coaches and staff. Anyone you send a match link to can see that match, and an AI app you connect can read your matches. To analyze and check a match, our video analysis provider and people working for us, including contractors under confidentiality, can see it too.",
+    a: "Your team never sees your personal matches. A match in a team workspace can be seen by that team’s coaches, staff and players, unless staff hide it from players, and scouting film only by the owner, coaches and staff. Anyone you send a match link to can see that match, and an AI app you connect can read your matches. To analyze and check a match, our video analysis provider and people working for us, including contractors under confidentiality, can see it too.",
   },
   doubles: { q: "Does doubles work?", a: "Not yet. Doubles can’t be uploaded yet; singles only for now." },
   switching: {
