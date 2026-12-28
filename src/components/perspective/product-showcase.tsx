@@ -232,7 +232,9 @@ export function ProductShowcase({ centered = false }: { centered?: boolean }) {
               <TourPlayer active={view === "match"} />
               <p className="tour-note">
                 <strong>Condensed film.</strong> Changeovers and the time
-                between points are cut out, so you watch only the tennis.
+                between points are cut out, so you watch only the tennis.{" "}
+                <strong>Playlists.</strong> Save the points you want to work on
+                and watch them back to back.
               </p>
             </Panel>
 

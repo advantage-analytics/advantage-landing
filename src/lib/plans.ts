@@ -23,9 +23,9 @@ export const EXTRA_MATCH_PRICE = 60;
 
 // Players. The AI charts every point and flags the close calls. On Free and
 // Player the player checks the flags, or has a match Verified by Advantage for
-// VERIFIED_HOUR_PRICE an hour on top of plan hours
-// (PLAYER_VERIFIED_EXTRA_HOUR_PRICE without plan hours). On Player Verified a
-// reviewer checks every point of every match.
+// PLAYER_VERIFIED_EXTRA_HOUR_PRICE an hour, the one price the table states
+// (VERIFIED_HOUR_PRICE when plan hours cover the AI, or the match is already
+// analyzed). On Player Verified a reviewer checks every point of every match.
 //
 // Rule: a verified hour never costs a player less than $30, the best college
 // rate (Elite). So Player Verified has no yearly discount.
@@ -97,7 +97,7 @@ export type PlayerPlan = {
   hours: number | null;
   matches: number | null;
   // A reviewer checks every match on the plan (Player Verified). On the
-  // other plans a player pays VERIFIED_HOUR_PRICE to verify a match.
+  // other plans a player pays by the hour to verify a match.
   verified: boolean;
   // Ask questions a month; null is unlimited, with fair use.
   ask: number | null;

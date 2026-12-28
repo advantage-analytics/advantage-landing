@@ -193,7 +193,7 @@ function collegeTable(): Table {
 
 /* Players: Free, Player and Player Verified, which leads. The AI charts every
    point and flags the close calls. On Free and Player the player checks the
-   flags, or pays VERIFIED_HOUR_PRICE an hour for Verified by Advantage; on
+   flags, or has a match Verified by Advantage at one stated price; on
    Player Verified a person checks every point of every match. What every plan
    shares is said in rows, not a checklist. */
 function playerTable(): Table {
@@ -291,7 +291,7 @@ function playerTable(): Table {
                   )
                 : figure(
                     "Checked by you",
-                    `Or Verified, +${usd(VERIFIED_HOUR_PRICE)} an hour`,
+                    `Or Verified, ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour`,
                   ),
             ),
           },
@@ -682,9 +682,10 @@ export function PricingBody({
                   {EXTRA_HOURS_VALID_MONTHS} months.
                 </span>
                 <span>
-                  {VERIFIED} is {usd(VERIFIED_HOUR_PRICE)} an hour on top of
-                  plan hours, or {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour
-                  without a plan; {VERIFIED_MIN_HOURS} hour minimum a match.
+                  {VERIFIED} is {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour
+                  of video, {VERIFIED_MIN_HOURS} hour minimum a match. If your
+                  plan hours already cover the AI, you pay{" "}
+                  {usd(VERIFIED_HOUR_PRICE)}.
                 </span>
                 <span>{FOUNDING_PRICE_LINE}</span>
               </>

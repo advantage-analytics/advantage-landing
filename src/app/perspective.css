@@ -1066,7 +1066,7 @@ section.band.final-band, .navy-surface { background: linear-gradient(135deg, #14
   .ask-ai-chip { justify-content: center; }
   .aic-prompts .ask-ai { align-items: stretch; text-align: center; }
 }
-.tour-note { margin: 28px 0 0; max-width: 64ch; font: var(--fw-regular) 15px/1.6 var(--font-sans); color: var(--ink-secondary); }
+.tour-note { margin: 28px 0 0; max-width: 64ch; font: var(--fw-regular) 15px/1.6 var(--font-sans); color: var(--ink-secondary); text-wrap: balance; }
 .tour-note strong { font-weight: var(--fw-medium); color: var(--ink); }
 
 /* Switching band and testimonial: both hidden until switched on. */

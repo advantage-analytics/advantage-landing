@@ -75,8 +75,8 @@ export default function Page() {
                 tennis, so raw match data becomes a game plan players and coaches can act on.
               </p>
               <p>
-                From point-by-point breakdowns to clear reports, it helps players develop, coaches refine their game
-                plans and programs recruit. Data that works for the game, and for those who play it.
+                From point-by-point breakdowns to clear reports, it helps players develop and coaches refine their
+                game plans. Data that works for the game, and for those who play it.
               </p>
             </div>
           </div>
