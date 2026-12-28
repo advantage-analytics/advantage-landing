@@ -4,8 +4,9 @@ import { VERIFIED } from "@/lib/plans";
 import "./verified.css";
 
 /* Verified by Advantage: what the paid step up is and why it exists. Every
-   match starts with Advantage Intelligence; on paid plans a reviewer then
-   checks every point.
+   match starts with Advantage Intelligence; on college plans and Player
+   Verified, or when a player verifies a match, a reviewer then checks every
+   point.
 
    The section reads as a key beside an example: the life of a match runs
    down the left (Analyzing, Verification pending, Verified by Advantage),
@@ -17,8 +18,7 @@ import "./verified.css";
    analyzed, its result glyphs, and the verified check (the badge path from
    the dashboard's verified-check icon, inlined so it can take currentColor):
    blue once a person has checked the match, grey while that is still to
-   come. The dashboard has no pending state yet; it needs one before launch
-   for this section to be true. */
+   come. */
 
 // LEGAL REVIEW / CONFIRM: these say what a reviewer does. Keep them true to
 // the review process, and in step with the "Paid plans" section of the terms.
@@ -166,7 +166,8 @@ function Timeline() {
         </span>
         <strong>{PENDING}</strong>
         <span>
-          On paid plans, a reviewer checks the calls a camera can’t settle.
+          On college plans and Player Verified, or when you verify a match, a
+          person checks every point.
         </span>
       </li>
       <li className="vf-step is-verified">
@@ -174,7 +175,7 @@ function Timeline() {
           <VerifiedCheck />
         </span>
         <strong>{VERIFIED}</strong>
-        <span>A person confirmed the score and stats.</span>
+        <span>A person has checked every point.</span>
       </li>
     </ol>
   );

@@ -15,7 +15,7 @@ export default function Page() {
       <PageHead
         eyebrow="Legal"
         title="Terms and Conditions"
-        meta="Version 2.1 · Last updated November 7, 2026"
+        meta="Version 2.1 · Last updated December 28, 2026"
       />
       <section className="band">
         <div className="wrap">
@@ -163,8 +163,10 @@ export default function Page() {
             <section className="legal-sec">
               <h2>9. Payments and Analysis Hours</h2>
               <p>
-                Each account includes a monthly allowance of video analysis hours. The allowance depends on
-                the type of account, is shown in the Service, and resets each month.
+                What your account includes depends on your plan and is shown in the Service. A Free account
+                includes the analysis of one match, up to 2 hours of video, once. Paid player plans include a
+                set number of hours each month, which do not carry over. Program and team plans include hours
+                for their season.
               </p>
               {/* LEGAL REVIEW / CONFIRM: one person per account and the spend
                   order are new for the 2027 plans. */}
@@ -188,8 +190,9 @@ export default function Page() {
                 the Service, those terms also apply.
               </p>
               <p>
-                Advantage reserves the right to modify prices or monthly allowances with prior notice to
-                users. A change does not affect hours you have already bought.
+                We may change prices or what a plan includes, with prior notice to users. If you subscribed
+                to a player plan at a founding price, that price stays the same for as long as the
+                subscription runs. A change does not affect hours you have already bought.
               </p>
             </section>
 
@@ -197,9 +200,14 @@ export default function Page() {
               <h2>10. Usage Limits</h2>
               <p>
                 The Service sets limits on use, which are shown in the Service and may change. They
-                currently include 20 Ask questions a month, videos of up to 16 GB recorded at 1080p and 30
-                frames per second or better, and two club, high school or academy teams you create per
-                account.
+                currently include a monthly limit on Ask questions, videos of up to 16 GB recorded at 1080p
+                and 30 frames per second or better, and two club, high school or academy teams you create
+                per account.
+              </p>
+              <p>
+                A Free account has 20 Ask questions a month, and a team on a season plan shares one monthly
+                number. Paid player plans are unlimited within fair use: if you reach the fair use limit,
+                Ask pauses until the start of the next month.
               </p>
             </section>
 

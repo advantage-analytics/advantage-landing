@@ -247,7 +247,7 @@ export const tools: Tool[] = [
   },
   {
     name: "opponent_scouting",
-    desc: "Your record against an opponent, with recent meetings and trends.",
+    desc: "Your record against an opponent, with recent meetings and trends. For a team’s staff, their scouting film too.",
     access: "Read",
   },
   {
@@ -325,7 +325,7 @@ export const privacy: { lead: string; body: ReactNode }[] = [
   },
   {
     lead: "Whole questions count.",
-    body: "The ask tool uses one of your monthly Ask questions and appears in your Ask history. The other tools do not.",
+    body: "The ask tool uses one of your monthly Ask questions, or one of your team’s, and appears in your Ask history. The other tools do not.",
   },
   {
     lead: "You never share a password.",
@@ -348,6 +348,6 @@ export const faqs = [
   },
   {
     q: "“Ask limit reached”",
-    a: "You have used this month’s Ask questions. Reading matches and statistics still works; whole questions come back on the 1st.",
+    a: "You, or your team, have used this month’s Ask questions. Reading matches and statistics still works; whole questions come back on the 1st.",
   },
 ];

@@ -12,6 +12,7 @@ import { ArrowRight, ChartScatter, Table2, UsersRound } from "lucide-react";
 import { ProofHead } from "./band-parts";
 import { TourPlayer, type TourCut } from "./product-tour";
 import { RosterTour } from "./roster-tour";
+import { MAX_ROSTER } from "@/lib/plans";
 import { useQueryString } from "@/lib/use-query-string";
 
 /* The product, once: three screens of the dashboard under one head, one at a
@@ -231,7 +232,9 @@ export function ProductShowcase({ centered = false }: { centered?: boolean }) {
               <TourPlayer active={view === "match"} />
               <p className="tour-note">
                 <strong>Condensed film.</strong> Changeovers and the time
-                between points are cut out, so you watch only the tennis.
+                between points are cut out, so you watch only the tennis.{" "}
+                <strong>Playlists.</strong> Save the points you want to work on
+                and watch them back to back.
               </p>
             </Panel>
 
@@ -248,8 +251,8 @@ export function ProductShowcase({ centered = false }: { centered?: boolean }) {
                   five lines light up as it goes (roster-tour.tsx). */}
               <RosterTour steps={ROSTER_STEPS} active={view === "team"} />
               <p className="tour-note">
-                <strong>For college programs.</strong> Every plan covers your
-                full roster.{" "}
+                <strong>For college programs.</strong> Plans for teams of up
+                to {MAX_ROSTER} players.{" "}
                 <Link className="proof-link" href="/pricing">
                   See college plans
                   <ArrowRight size={14} aria-hidden="true" />

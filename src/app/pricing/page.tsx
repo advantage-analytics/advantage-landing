@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Film, MessageSquare, Pencil, Scissors, Smartphone } from "lucide-react";
+import { Film, Link2, MessageSquare, Scissors, Smartphone } from "lucide-react";
 import { PageFrame, PageHero } from "@/components/perspective/page-frame";
 import { ProofHead } from "@/components/perspective/band-parts";
 import { FinalBand } from "@/components/perspective/final-band";
@@ -16,7 +16,6 @@ import {
   FREE_LINE,
   MAX_INSTALLMENTS,
   PRICE_LOCK_MONTHS,
-  SECOND_TEAM_DISCOUNT_PERCENT,
   VERIFIED,
   usd,
 } from "@/lib/plans";
@@ -24,13 +23,13 @@ import { PricingBody } from "./pricing-plans";
 import "./pricing.css";
 
 const title = "Pricing: Advantage tennis analytics plans";
-const description = `Plans for college programs from ${usd(COLLEGE_PLANS[0].spring.price)} a spring season, and for players from ${usd(ENTRY_PLAYER_PLAN.monthly)} a month. Paid plans include ${VERIFIED}.`;
+const description = `Plans for college programs from ${usd(COLLEGE_PLANS[0].spring.price)} a spring season, and for players from ${usd(ENTRY_PLAYER_PLAN.monthly)} a month. College plans include ${VERIFIED} on every match.`;
 
 export const metadata = pageMetadata({ title, description, path: "/pricing" });
 
 
 /* /pricing. The mesh masthead, then the plans for the chosen audience (college
-   programs or players), how colleges pay, what every paid plan
+   programs or players), how colleges pay, what every plan
    returns, the questions and the navy close. Every figure comes from
    lib/plans. The bands are rendered here; PricingBody (pricing-plans.tsx)
    holds the switch and the table and picks which bands show. */
@@ -45,7 +44,7 @@ const PAY: readonly { t: string; p: string }[] = [
   { t: "Installments", p: `Pay at once or in up to ${MAX_INSTALLMENTS} installments.` },
   {
     t: "Second team",
-    p: `A second team at the same school is ${SECOND_TEAM_DISCOUNT_PERCENT}% off. Prices are locked for ${PRICE_LOCK_MONTHS} months.`,
+    p: `Coaching both teams? Ask us for multi-team pricing. Prices are locked for ${PRICE_LOCK_MONTHS} months.`,
   },
 ];
 
@@ -53,7 +52,7 @@ const INCLUDED: readonly { icon: ReactNode; t: string; p: string }[] = [
   {
     icon: <VerifiedCheck size={22} />,
     t: VERIFIED,
-    p: "On paid plans a reviewer checks every point: who won it and how it ended.",
+    p: "A person checks every point: who won it and how it ended. On every college and Player Verified match, or any match you have verified.",
   },
   { icon: <Film size={20} strokeWidth={1.5} />, t: "Stats linked to film", p: "Every stat opens the clip it came from." },
   {
@@ -62,9 +61,9 @@ const INCLUDED: readonly { icon: ReactNode; t: string; p: string }[] = [
     p: "Changeovers and the time between points are cut out, so you watch only the tennis.",
   },
   {
-    icon: <Pencil size={20} strokeWidth={1.5} />,
-    t: "Fix any point yourself",
-    p: "Correct a point in a click. The original is always kept.",
+    icon: <Link2 size={20} strokeWidth={1.5} />,
+    t: "Share with your coach",
+    p: "Send any match to your coach by link.",
   },
   {
     icon: <MessageSquare size={20} strokeWidth={1.5} />,
@@ -101,10 +100,9 @@ const afterBands = (
     <section className="band heads-centered" id="included">
       <div className="wrap">
         <ProofHead
-          eyebrow="Every paid plan"
+          eyebrow="Every plan"
           title="What comes back"
           tail="from every match."
-          aside="Plans differ in how many matches, not in what you see."
         />
         <div className="sub-panel pr-included reveal">
           {INCLUDED.map((x) => (
@@ -163,7 +161,7 @@ export default function Page() {
               you play.
             </>
           }
-          sub="Every paid plan gets the same breakdown, with a reviewer checking every point. Plans differ only in how many matches you upload. No hardware to buy."
+          sub="Every match comes back charted point by point. Add a reviewer to any match you want checked. No hardware to buy."
           actions={
             <>
               <a className="hbtn hbtn-white" href="#plans">

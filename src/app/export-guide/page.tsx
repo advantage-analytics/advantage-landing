@@ -146,8 +146,9 @@ export default function Page() {
               <a className="eg-link" href={links.swingVisionHelp}>
                 How to export from SwingVision
               </a>
-              . For the film, open the match in Advantage and choose{" "}
-              <strong>Add video</strong> on its Film tab.
+              . An imported match has statistics only: video can&rsquo;t be added
+              to it. To have the match analyzed from video, upload the full
+              recording as a new match.
               {/* TODO: say how to save the full match video out of SwingVision
                   once that's confirmed. */}
             </li>
@@ -244,16 +245,17 @@ export default function Page() {
               </tr>
               <tr>
                 <td className="is-quote">
-                  This video cannot be played. Export it as an MP4 with H.264
-                  video and try again.
+                  We couldn&rsquo;t open this video. It may be damaged or still
+                  downloading. Download it again and add the new copy.
                 </td>
                 <td>
-                  The file came from an editing app or a court system in a format
-                  browsers can&rsquo;t read.
+                  The copy off the device didn&rsquo;t finish, or the file is
+                  damaged.
                 </td>
                 <td>
-                  Export it again as an MP4 at {VIDEO_MIN_RESOLUTION} from the app
-                  it came from.
+                  Copy or download it again. If it still won&rsquo;t open, export
+                  it as an {VIDEO_FORMAT_BEST} at {VIDEO_MIN_RESOLUTION} from the
+                  app it came from.
                 </td>
               </tr>
               <tr>
@@ -271,21 +273,6 @@ export default function Page() {
                   </Link>{" "}
                   before the next match.
                 </td>
-              </tr>
-              <tr>
-                <td className="is-quote">
-                  This file is empty. Choose a video file.
-                </td>
-                <td>The copy off the device didn&rsquo;t finish.</td>
-                <td>Copy it off the device again.</td>
-              </tr>
-              <tr>
-                <td className="is-quote">This video is not long enough.</td>
-                <td>
-                  You&rsquo;re adding film to an imported SwingVision match, and
-                  the video stops before the match does.
-                </td>
-                <td>Use the recording of the whole match.</td>
               </tr>
             </tbody>
           </table>
