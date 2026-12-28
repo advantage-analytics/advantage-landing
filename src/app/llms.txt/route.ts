@@ -31,7 +31,7 @@ export function GET() {
   const players = PLAYER_PLANS.filter((p) => p.id !== "free")
     .map(
       (p) =>
-        `- ${p.name}: ${usd(p.monthly)} a month${p.yearly === null ? " (monthly only)" : ` or ${usd(p.yearly)} a year`}, about ${p.matches} ${p.verified ? `singles matches a month, every one ${VERIFIED}` : "singles matches a month"} (${p.hours} hours of video). Unlimited Ask questions.`,
+        `- ${p.name}: ${usd(p.monthly)} a month${p.yearly === null ? " (monthly only)" : ` or ${usd(p.yearly)} a year`}, about ${p.matches} ${p.verified ? `singles matches a month, every one ${VERIFIED}` : "singles matches a month"} (${p.hours} hours of video). Unlimited Ask questions, fair use.`,
     )
     .join("\n");
   const college = COLLEGE_PLANS.map(

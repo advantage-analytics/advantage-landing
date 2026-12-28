@@ -99,7 +99,7 @@ export type PlayerPlan = {
   // A reviewer checks every match on the plan (Player Verified). On the
   // other plans a player pays VERIFIED_HOUR_PRICE to verify a match.
   verified: boolean;
-  // Ask questions a month; null is unlimited (fair use applies, unstated).
+  // Ask questions a month; null is unlimited, with fair use.
   ask: number | null;
 };
 

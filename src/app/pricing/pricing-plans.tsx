@@ -299,7 +299,7 @@ function playerTable(): Table {
             label: "Ask questions",
             hint: "In Advantage or your AI app",
             cells: P.map((p) =>
-              p.ask === null ? "Unlimited" : `${p.ask} questions a month`,
+              p.ask === null ? "Unlimited, fair use" : `${p.ask} questions a month`,
             ),
           },
         ],
