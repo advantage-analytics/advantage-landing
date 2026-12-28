@@ -165,7 +165,6 @@ export type CollegePlan = {
   // Ask questions a month, shared by the whole team.
   askPool: number;
   // Players on the roster. Coaches and staff don't count.
-  // CONFIRM: proposed caps, not yet signed off.
   rosterCap: number;
 };
 
