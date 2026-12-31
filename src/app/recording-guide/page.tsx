@@ -27,7 +27,8 @@ export const metadata = pageMetadata({
 
    Placement leads because it is the one requirement the dashboard uploader
    can't check: it reads resolution, frame rate, size and format off the file,
-   but nothing can see where the camera stood. The two frames are the
+   but it can't see where the camera stood. A bad angle only shows once the
+   analysis has run, and then the match fails. The two frames are the
    uploader's own (see guide/court-frame.tsx), so the guide and the uploader
    show the same picture.
 
@@ -72,7 +73,9 @@ export default function Page() {
           <p className="eg-prose">
             The court mapping reads the lines, so it needs the court from one
             end, high enough to see over the net. Raise the camera to head
-            height or above, center it on the court, and fix it there.
+            height or above, center it on the court, and fix it there. If the
+            angle is too poor for the analysis to follow the players, the match
+            comes back with no statistics and needs a new recording.
           </p>
           <FramePair />
           <div className="eg-rules">
