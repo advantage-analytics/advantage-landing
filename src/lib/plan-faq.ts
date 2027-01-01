@@ -37,11 +37,11 @@ const starter = COLLEGE_PLANS[0];
 export const PLAN_FAQ = {
   cost: {
     q: "What does it cost?",
-    a: `${FREE_LINE} Your first match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video, charted by AI. Plans for players start at ${usd(player.monthly)} a month, and a match can be verified without a plan for ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour of video. College plans start at ${usd(starter.spring.price)} for the spring season.`,
+    a: `${FREE_LINE} Your first match is free, up to ${FREE_FIRST_MATCH_HOURS} hours of video, charted by AI. Plans for players start at ${usd(player.monthly)} a month, and a match can be ${VERIFIED} without a plan for ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour of video. College plans start at ${usd(starter.spring.price)} for the spring season.`,
   },
   verified: {
     q: `What does ${VERIFIED} mean?`,
-    a: `Advantage Intelligence reads your match video first. A reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark. Every college match is verified. Player Verified checks every match. On Free and Player, you check the points the AI flags yourself in Check match, or have any match verified for ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour of video (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match), ${VERIFIED_MIN_HOURS} hour minimum. If your plan hours already cover the AI, or the match has already been analyzed, you pay ${usd(VERIFIED_HOUR_PRICE)} an hour.`,
+    a: `Advantage Intelligence reads your match video first. A reviewer then checks every point: who won it and how it ended. A match that has been checked carries the Verified mark. Every college match is verified. Player Verified checks every match. On Free and Player, you check the points the AI flags yourself in Check match, or have any match ${VERIFIED} for ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour of video (about ${usd(VERIFIED_MATCH_PRICE)} for a typical match), ${VERIFIED_MIN_HOURS} hour minimum. If your plan hours already cover the AI, or the match has already been analyzed, you pay ${usd(VERIFIED_HOUR_PRICE)} an hour.`,
   },
   hours: {
     q: "How far do my hours go?",

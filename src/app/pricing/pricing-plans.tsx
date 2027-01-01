@@ -291,7 +291,8 @@ function playerTable(): Table {
                   )
                 : figure(
                     "Checked by you",
-                    `Or Verified, ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour`,
+                    // No-break spaces: the line wraps before the price.
+                    `Or ${VERIFIED}, ${usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)}\u00a0an\u00a0hour`,
                   ),
             ),
           },
@@ -346,8 +347,8 @@ function OneMatch() {
       <h3>
         Not ready for a plan?{" "}
         <span>
-          Get a match verified for {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an
-          hour.
+          Get a match {VERIFIED} for{" "}
+          {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} an hour.
         </span>
       </h3>
       <p>
@@ -674,8 +675,8 @@ export function PricingBody({
               <>
                 <span>
                   Extra hours: {usd(PLAYER_EXTRA_HOUR_PRICE)} an hour, or{" "}
-                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} verified. Buy as many
-                  as you need.
+                  {usd(PLAYER_VERIFIED_EXTRA_HOUR_PRICE)} {VERIFIED}. Buy as
+                  many as you need.
                 </span>
                 <span>
                   Monthly hours don’t carry over; extra hours last{" "}
